@@ -23,17 +23,26 @@ Open the **Highlight** section in the sidebar and pick one of two tools:
   to take it out, and press the button again to finish. Turn it back on to start another group.
 - **Draw a shape.** Click to place corners, then double-click or press Finish to close the shape.
 
-Each highlight has its own colour, opacity, label, font and size. The label is **Freeform**, which stands
+Each highlight has its own colour, opacity, label, font and size. **Merge borders**, on by default, joins a
+highlight's objects into one shape with one outline, so a park that spans several map tiles fills evenly. The label is **Freeform**, which stands
 alone, or a **Callout**, which keeps a line back to the shape. Drag the label anywhere on the poster; a
 callout's line follows it. Looks include plain text, a filled badge, a speech bubble, outlined text and text
 with a shadow. Highlights are saved with **Save config** and come out exactly the same in the exported PNG.
 
 ## The gallery
 
-The **Gallery** tab shows posters people have shared. Press **✦ Add to Gallery** under Export to add yours
-with a style name, and optionally your name and a comment. Anyone can download a shared poster at full size:
-it is rebuilt from its saved config, exactly as Download PNG makes it. Under the posters are a few running
-totals: downloads, shares, dice rolls, visits, countries, and the most mapped city.
+The **Gallery** tab shows posters people have made and shared, newest first.
+
+![The gallery: shared posters of Shenzhen, London, Paris, Hanoi, Santiago, Dublin and more, each with Edit and Download](docs/gallery-example.jpg)
+
+- **Share yours.** Press **✦ Add to Gallery** under Export, give it a name, and optionally your name and a
+  comment.
+- **Download** any poster at full size. It is rebuilt from its saved config in your browser, exactly as
+  Download PNG makes it, so the gallery only stores small thumbnails.
+- **Edit** opens a poster's settings in Build, to change it or start your own from it.
+
+Under the posters are a few running totals: downloads, shares, Surprise me rolls, visits, countries, and the
+most mapped city.
 
 ## The styles
 
