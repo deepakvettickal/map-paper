@@ -196,7 +196,8 @@ The site is a static build plus one serverless function on Cloudflare Pages; see
 
 Usage is counted anonymously: visits, exports, randomisations and config saves. There are no cookies, no fingerprinting and no third-party analytics. The session id lives only in memory, so
 nothing is written to the visitor's device for analytics and no consent banner is needed. The only things kept
-in `localStorage` are the interface theme and when the map hint was last shown. Downloads also record the poster config. Posters shared to the gallery keep their config and a small thumbnail, and nothing else.
+in `localStorage` are the interface theme, when the map hint was last shown, and your own gallery posters
+while they wait for approval. Downloads also record the poster config. Posters shared to the gallery keep their config and a small thumbnail, and nothing else.
 
 The browser never touches the database. Events go to this site's own `/api/event`, which holds the
 credentials and writes to Firestore; [`firestore.rules`](firestore.rules) denies every client read and write.

@@ -11,6 +11,8 @@ export interface GalleryItem {
   preset: Preset;
   /** Stored thumbnail. Entries from before thumbnails were stored have none and are rendered. */
   thumbUrl?: string;
+  /** Set on your own posters that are not approved yet; only you see them. */
+  pending?: boolean;
 }
 
 export interface GallerySubmission {
@@ -38,4 +40,40 @@ export async function submitToGallery(sub: GallerySubmission, thumb: Blob, sessi
   const res = await fetch(ENDPOINT, { method: "POST", body });
   if (!res.ok) throw new Error((await res.text()) || `Could not add to the gallery (${res.status})`);
   return (await res.json()) as GalleryItem;
+}
+
+/**
+ * Your own posters waiting for approval, kept in this browser so they stay visible to
+ * you after a reload. Each is dropped once it shows up in the approved list.
+ */
+const MINE = "map-paper:my-gallery";
+const MAX_MINE = 20;
+
+export function myPending(): GalleryItem[] {
+  try {
+    return JSON.parse(localStorage.getItem(MINE) ?? "[]") as GalleryItem[];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberMine(item: GalleryItem) {
+  const mine = [item, ...myPending().filter((i) => i.id !== item.id)].slice(0, MAX_MINE);
+  try {
+    localStorage.setItem(MINE, JSON.stringify(mine));
+  } catch {
+    // Storage full or blocked: the poster is still submitted, it just will not be remembered.
+  }
+}
+
+/** Forgets your pending posters that are now approved, returning the ones still waiting. */
+export function stillPending(approved: GalleryItem[]): GalleryItem[] {
+  const live = new Set(approved.map((i) => i.id));
+  const waiting = myPending().filter((i) => !live.has(i.id));
+  try {
+    localStorage.setItem(MINE, JSON.stringify(waiting));
+  } catch {
+    // Nothing to do; it is only a reminder.
+  }
+  return waiting;
 }

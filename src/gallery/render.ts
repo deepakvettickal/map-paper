@@ -4,8 +4,8 @@ import { renderPoster } from "../engine/exportPng";
 import { scaleEffects, hasEffects } from "../engine/effects";
 import { formatCoords } from "../store";
 
-// A saved config records the camera but not the size of the screen it was framed on,
-// so every gallery poster is framed on the same imagined preview: this long side in CSS px.
+// Configs saved before the preview size was recorded are framed on an imagined preview
+// with this long side, in CSS px: about a laptop's.
 const FRAME_LONG_SIDE = 1100;
 
 export function aspect(p: Preset) {
@@ -16,8 +16,10 @@ export function aspect(p: Preset) {
 /** Renders a saved config to a PNG, `width` pixels wide (or full size when omitted). */
 export function renderPreset(p: Preset, width?: number): Promise<Blob> {
   const ratio = aspect(p);
-  const previewWidth = ratio >= 1 ? FRAME_LONG_SIDE : Math.round(FRAME_LONG_SIDE * ratio);
-  const previewHeight = Math.round(previewWidth / ratio);
+  // Framed on the maker's own preview when the config records it; older configs fall
+  // back to a laptop-sized preview.
+  const previewWidth = p.frame?.width ?? (ratio >= 1 ? FRAME_LONG_SIDE : Math.round(FRAME_LONG_SIDE * ratio));
+  const previewHeight = p.frame?.height ?? Math.round(previewWidth / ratio);
   const size = SIZES.find((z) => z.id === p.output?.sizeId) ?? SIZES.find((z) => z.id === DEFAULT_SIZE_ID)!;
   const out = width ? { width, height: Math.round(width / ratio) } : pixelSize(size, p.output?.dpi ?? 300);
   const fx = p.effects?.on !== false && hasEffects(p.spec.effects) ? scaleEffects(p.spec.effects, p.effects?.amount ?? 0.5) : null;

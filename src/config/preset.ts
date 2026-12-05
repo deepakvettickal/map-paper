@@ -21,6 +21,12 @@ export interface Preset {
   output: { sizeId: string; dpi: number };
   /** Highlighted areas. Optional so configs saved before highlights still load. */
   highlights?: Highlight[];
+  /**
+   * The on-screen preview size (CSS px) the camera was framed on. Map zoom is relative
+   * to screen pixels, so replaying the config at another size shows a different area;
+   * the gallery redraws at this size so a phone poster matches what its maker saw.
+   */
+  frame?: { width: number; height: number };
 }
 
 export interface PresetSource {
@@ -41,7 +47,7 @@ export interface PresetSource {
   highlights: Highlight[];
 }
 
-export function toPreset(s: PresetSource): Preset {
+export function toPreset(s: PresetSource, frame?: { width: number; height: number }): Preset {
   return {
     version: 1,
     app: "map-paper",
@@ -60,6 +66,7 @@ export function toPreset(s: PresetSource): Preset {
     effects: { on: s.fxOn, amount: s.fxAmount },
     output: { sizeId: s.sizeId, dpi: s.dpi },
     ...(s.highlights.length ? { highlights: s.highlights } : {}),
+    ...(frame?.width && frame.height ? { frame: { width: frame.width, height: frame.height } } : {}),
   };
 }
 

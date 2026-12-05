@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePoster } from "../store";
-import { toPreset, type Preset } from "../config/preset";
-import { fetchGallery, submitToGallery, type GalleryItem } from "../services/gallery";
+import { previewSize } from "../poster/Poster";
+import { parsePreset, toPreset, type Preset } from "../config/preset";
+import { fetchGallery, rememberMine, stillPending, submitToGallery, type GalleryItem } from "../services/gallery";
 import { sessionId } from "../services/telemetry";
 import { downloadBlob } from "../engine/exportPng";
 import { STYLES } from "../styles";
@@ -95,10 +96,10 @@ function Tile({ item, w, h }: Slot) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
 
-  const [dlError, setDlError] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const download = async () => {
     setBusy(true);
-    setDlError(false);
+    setProblem(null);
     try {
       // Built from the saved config, the same way Download PNG makes it.
       const blob = await renderPreset(item.preset);
@@ -106,9 +107,21 @@ function Tile({ item, w, h }: Slot) {
       downloadBlob(blob, `${slug}-${item.preset.spec.id}.png`);
     } catch (e) {
       console.error("gallery download failed", e);
-      setDlError(true);
+      setProblem("Could not render this poster. Try again, or on a computer.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  // Opens this poster's settings in Build, to change or download from there. The config
+  // comes from the server, so it goes through the same checks as Load config.
+  const edit = () => {
+    const s = usePoster.getState();
+    try {
+      s.applyPreset(parsePreset(JSON.stringify(item.preset)));
+      s.setAppView("build");
+    } catch {
+      setProblem("This poster's settings could not be opened.");
     }
   };
 
@@ -126,6 +139,20 @@ function Tile({ item, w, h }: Slot) {
       <figcaption>
         <div className="tile-title">
           <strong title={item.styleName}>{item.styleName}</strong>
+          {item.pending && (
+            <span className="tile-pending" title="Only you can see this until it is approved">
+              Awaiting approval
+            </span>
+          )}
+          <button
+            type="button"
+            className="tile-dl"
+            onClick={edit}
+            title="Open in Build to change it"
+            aria-label="Open this poster in Build to change it"
+          >
+            {compact ? "✎" : "Edit"}
+          </button>
           <button
             type="button"
             className="tile-dl"
@@ -143,7 +170,7 @@ function Tile({ item, w, h }: Slot) {
           {Number.isNaN(date.getTime()) ? "" : ` · ${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`}
         </div>
         {item.comment && <p className="tile-comment">{item.comment}</p>}
-        {dlError && <p className="hint error">Could not render this poster. Try again, or on a computer.</p>}
+        {problem && <p className="hint error">{problem}</p>}
       </figcaption>
     </figure>
   );
@@ -151,7 +178,7 @@ function Tile({ item, w, h }: Slot) {
 
 function SubmitForm({ onDone }: { onDone: (item: GalleryItem) => void }) {
   const close = () => usePoster.getState().setSubmitting(false);
-  const preset = useMemo(() => toPreset(usePoster.getState()), []);
+  const preset = useMemo(() => toPreset(usePoster.getState(), previewSize), []);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [author, setAuthor] = useState("");
@@ -253,7 +280,11 @@ export function Gallery() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchGallery(ctrl.signal).then(setItems, (e) => e.name !== "AbortError" && setError(String(e.message ?? e)));
+    fetchGallery(ctrl.signal).then(
+      // Your own posters awaiting approval go first; only you see them.
+      (approved) => setItems([...stillPending(approved).map((i) => ({ ...i, pending: true })), ...approved]),
+      (e) => e.name !== "AbortError" && setError(String(e.message ?? e)),
+    );
     // The totals are a nicety: if they fail, the footer just stays away.
     fetch("/api/stats", { signal: ctrl.signal })
       .then((r) => (r.ok ? (r.json() as Promise<Stats | null>) : null))
@@ -278,6 +309,7 @@ export function Gallery() {
       {submitting && (
         <SubmitForm
           onDone={(item) => {
+            if (item.pending) rememberMine(item);
             setItems((xs) => [item, ...(xs ?? [])]);
           }}
         />
@@ -310,7 +342,7 @@ function StatsFooter({ stats }: { stats: Stats }) {
     [stats.exports ? n(stats.exports) : null, stats.exports === 1 ? "poster downloaded" : "posters downloaded"],
     // A zero reads as an empty site rather than a fact worth stating.
     [stats.shared ? n(stats.shared) : null, "shared here"],
-    [stats.rolls ? n(stats.rolls) : null, stats.rolls === 1 ? "dice roll" : "dice rolls"],
+    [stats.rolls ? n(stats.rolls) : null, stats.rolls === 1 ? "surprise me roll" : "surprise me rolls"],
     [stats.visits ? n(stats.visits) : null, "visits"],
     [stats.countries ? n(stats.countries) : null, "countries"],
     [stats.city?.name ?? null, "most mapped city"],

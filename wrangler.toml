@@ -8,3 +8,8 @@ pages_build_output_dir = "dist"
 [[r2_buckets]]
 binding = "GALLERY"
 bucket_name = "map-paper-gallery"
+
+[vars]
+# "true": new gallery posters are public at once (hide one by setting `approved` to false in
+# Firestore). Anything else: each waits until you set `approved` to true.
+GALLERY_AUTO_APPROVE = "true"

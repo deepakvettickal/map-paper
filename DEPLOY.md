@@ -79,9 +79,15 @@ npx wrangler r2 bucket create map-paper-gallery
 
 The bucket is bound as `GALLERY` in [`wrangler.toml`](wrangler.toml), so deploys pick it up.
 
-**Approving posters.** New entries are saved with `approved: false` and stay hidden from everyone but the
-person who posted until you approve them: in the Firestore console, open the entry in `events` and set
-`approved` to `true`. The list is cached at the edge for a minute, so it shows up within a minute.
+**Approving posters.** `GALLERY_AUTO_APPROVE` in [`wrangler.toml`](wrangler.toml) decides what happens to a
+new poster:
+
+- `"true"` (the current setting): it is public at once. To hide one, open it in the Firestore console under
+  `events` and set `approved` to `false`.
+- anything else: it is saved with `approved: false` and only its maker sees it until you set `approved` to
+  `true`.
+
+The list is cached at the edge for a minute, so changes show within a minute.
 
 **Index.** The gallery list is sorted newest-first by Firestore, which needs one composite index:
 
