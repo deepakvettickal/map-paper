@@ -5,6 +5,16 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.6.1] - 2026-12-05
+
+### Fixed
+
+- A poster added to the gallery from a phone came out slightly different from the preview, because the
+  gallery redrew it on a laptop-sized frame. Saved configs now record the preview size, and the gallery
+  redraws at exactly that size.
+- Your own gallery posters disappeared on reload while waiting for approval. This browser now remembers
+  them and shows them to you, faded and tagged "Awaiting approval", until they are approved.
+
 ## [0.6.0] - 2026-12-05
 
 ### Added

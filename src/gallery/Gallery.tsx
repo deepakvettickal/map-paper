@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePoster } from "../store";
+import { previewSize } from "../poster/Poster";
 import { toPreset, type Preset } from "../config/preset";
-import { fetchGallery, submitToGallery, type GalleryItem } from "../services/gallery";
+import { fetchGallery, rememberMine, stillPending, submitToGallery, type GalleryItem } from "../services/gallery";
 import { sessionId } from "../services/telemetry";
 import { downloadBlob } from "../engine/exportPng";
 import { STYLES } from "../styles";
@@ -126,6 +127,11 @@ function Tile({ item, w, h }: Slot) {
       <figcaption>
         <div className="tile-title">
           <strong title={item.styleName}>{item.styleName}</strong>
+          {item.pending && (
+            <span className="tile-pending" title="Only you can see this until it is approved">
+              Awaiting approval
+            </span>
+          )}
           <button
             type="button"
             className="tile-dl"
@@ -151,7 +157,7 @@ function Tile({ item, w, h }: Slot) {
 
 function SubmitForm({ onDone }: { onDone: (item: GalleryItem) => void }) {
   const close = () => usePoster.getState().setSubmitting(false);
-  const preset = useMemo(() => toPreset(usePoster.getState()), []);
+  const preset = useMemo(() => toPreset(usePoster.getState(), previewSize), []);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [author, setAuthor] = useState("");
@@ -253,7 +259,11 @@ export function Gallery() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchGallery(ctrl.signal).then(setItems, (e) => e.name !== "AbortError" && setError(String(e.message ?? e)));
+    fetchGallery(ctrl.signal).then(
+      // Your own posters awaiting approval go first; only you see them.
+      (approved) => setItems([...stillPending(approved).map((i) => ({ ...i, pending: true })), ...approved]),
+      (e) => e.name !== "AbortError" && setError(String(e.message ?? e)),
+    );
     // The totals are a nicety: if they fail, the footer just stays away.
     fetch("/api/stats", { signal: ctrl.signal })
       .then((r) => (r.ok ? (r.json() as Promise<Stats | null>) : null))
@@ -278,7 +288,8 @@ export function Gallery() {
       {submitting && (
         <SubmitForm
           onDone={(item) => {
-            setItems((xs) => [item, ...(xs ?? [])]);
+            rememberMine(item);
+            setItems((xs) => [{ ...item, pending: true }, ...(xs ?? [])]);
           }}
         />
       )}

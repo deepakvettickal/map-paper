@@ -187,7 +187,7 @@ export function Sidebar() {
 
   // Presets: the whole poster as JSON, so a look can be saved, shared and restored.
   const savePreset = () => {
-    const preset = toPreset(s);
+    const preset = toPreset(s, previewSize);
     downloadBlob(
       new Blob([JSON.stringify(preset, null, 2)], { type: "application/json" }),
       presetFilename(preset),
@@ -237,7 +237,7 @@ export function Sidebar() {
       downloadBlob(blob, `${slug}-${s.spec.id}-${px.width}x${px.height}.png`);
       const ms = Math.round(performance.now() - t0);
       setStatus(`Done in ${(ms / 1000).toFixed(1)}s (${(blob.size / 1e6).toFixed(1)} MB)`);
-      telemetry.export(toPreset(s), { ms, bytes: blob.size, ...px });
+      telemetry.export(toPreset(s, previewSize), { ms, bytes: blob.size, ...px });
     } catch (e) {
       setStatus(`Export failed: ${(e as Error).message}`);
     }

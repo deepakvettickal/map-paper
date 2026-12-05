@@ -492,3 +492,10 @@ html.phone .poster-wrap { padding-top: 44px; }
 .gallery-stats dl > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
 .gallery-stats dd { margin: 0; font-family: "Architects Daughter", cursive; font-size: 34px; line-height: 1.1; }
 .gallery-stats dt { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+/* Your own poster before approval: a quiet tag, and the poster slightly faded. */
+.tile-pending {
+  flex-shrink: 0; padding: 2px 8px; border-radius: 999px; font-size: 10px; white-space: nowrap;
+  color: var(--muted); border: 1px dashed var(--line);
+}
+.tile:has(.tile-pending) .tile-img { opacity: 0.75; }
+.tile.compact .tile-pending { display: none; }
