@@ -213,6 +213,7 @@ credentials and writes to Firestore; [`firestore.rules`](firestore.rules) denies
 | [OpenFreeMap](https://openfreemap.org) | free public tiles | planet-wide vector tiles, no API key |
 | [Nominatim](https://nominatim.org) | data ODbL | place search |
 | [React](https://react.dev), [Vite](https://vite.dev), [Zustand](https://zustand.docs.pmnd.rs), [TypeScript](https://www.typescriptlang.org) | MIT / Apache-2.0 | app framework, build, state, types |
+| [polygon-clipping](https://github.com/mfogel/polygon-clipping) | MIT | merges a highlight's selected objects into one shape |
 | [Puppeteer](https://pptr.dev) | Apache-2.0 | the screenshot and gallery tooling |
 | [Google Fonts](https://fonts.google.com) | OFL | every typeface in the poster text picker |
 
