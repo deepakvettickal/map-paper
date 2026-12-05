@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePoster } from "../store";
 import { previewSize } from "../poster/Poster";
-import { toPreset, type Preset } from "../config/preset";
+import { parsePreset, toPreset, type Preset } from "../config/preset";
 import { fetchGallery, rememberMine, stillPending, submitToGallery, type GalleryItem } from "../services/gallery";
 import { sessionId } from "../services/telemetry";
 import { downloadBlob } from "../engine/exportPng";
@@ -96,10 +96,10 @@ function Tile({ item, w, h }: Slot) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
 
-  const [dlError, setDlError] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const download = async () => {
     setBusy(true);
-    setDlError(false);
+    setProblem(null);
     try {
       // Built from the saved config, the same way Download PNG makes it.
       const blob = await renderPreset(item.preset);
@@ -107,9 +107,21 @@ function Tile({ item, w, h }: Slot) {
       downloadBlob(blob, `${slug}-${item.preset.spec.id}.png`);
     } catch (e) {
       console.error("gallery download failed", e);
-      setDlError(true);
+      setProblem("Could not render this poster. Try again, or on a computer.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  // Opens this poster's settings in Build, to change or download from there. The config
+  // comes from the server, so it goes through the same checks as Load config.
+  const edit = () => {
+    const s = usePoster.getState();
+    try {
+      s.applyPreset(parsePreset(JSON.stringify(item.preset)));
+      s.setAppView("build");
+    } catch {
+      setProblem("This poster's settings could not be opened.");
     }
   };
 
@@ -135,6 +147,15 @@ function Tile({ item, w, h }: Slot) {
           <button
             type="button"
             className="tile-dl"
+            onClick={edit}
+            title="Open in Build to change it"
+            aria-label="Open this poster in Build to change it"
+          >
+            {compact ? "✎" : "Edit"}
+          </button>
+          <button
+            type="button"
+            className="tile-dl"
             onClick={download}
             disabled={busy}
             title="Download this poster as a PNG"
@@ -149,7 +170,7 @@ function Tile({ item, w, h }: Slot) {
           {Number.isNaN(date.getTime()) ? "" : ` · ${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`}
         </div>
         {item.comment && <p className="tile-comment">{item.comment}</p>}
-        {dlError && <p className="hint error">Could not render this poster. Try again, or on a computer.</p>}
+        {problem && <p className="hint error">{problem}</p>}
       </figcaption>
     </figure>
   );

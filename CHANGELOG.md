@@ -5,7 +5,11 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
-## [0.6.1] - 2026-12-05
+## [0.7.0] - 2026-12-05
+
+### Added
+
+- **Edit** on every gallery poster opens its settings in Build, so you can change it or start your own from it.
 
 ### Changed
 

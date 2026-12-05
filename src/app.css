@@ -499,3 +499,6 @@ html.phone .poster-wrap { padding-top: 44px; }
 }
 .tile:has(.tile-pending) .tile-img { opacity: 0.75; }
 .tile.compact .tile-pending { display: none; }
+/* Title takes the room; Edit and Download sit together on the right. */
+.tile-title strong { flex: 1; }
+.tile-title { gap: 6px; }
