@@ -7,6 +7,12 @@ patch, and anything that breaks saved configs or `?style=` links bumps the major
 
 ## [0.6.1] - 2026-12-05
 
+### Changed
+
+- New gallery posters are public straight away (`GALLERY_AUTO_APPROVE` in `wrangler.toml`). Hide one by setting
+  its `approved` flag to false; turn the setting off to review posters before they appear.
+- The stats call dice rolls "surprise me rolls".
+
 ### Fixed
 
 - A poster added to the gallery from a phone came out slightly different from the preview, because the

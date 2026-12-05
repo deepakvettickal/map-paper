@@ -6,9 +6,10 @@
  * Download rebuilds the full poster from the config in the browser, exactly as the
  * Download PNG button does, so storage stays small.
  *
- * New entries are saved with `approved: false` and stay hidden until approved in
- * Firestore, because anyone can post and the thumbnail can be any picture. The person
- * who posted sees theirs at once; the page adds it locally.
+ * Anyone can post and the thumbnail can be any picture, so every entry carries an
+ * `approved` flag and only approved ones are listed. With GALLERY_AUTO_APPROVE on, new
+ * posters are approved at once and a bad one is hidden by setting `approved` to false in
+ * Firestore; with it off, each waits for approval and only its maker sees it meanwhile.
  *
  * The form is attached to the matching export this visitor just made (same session,
  * style and place), or stored as a new document when they add a poster without
@@ -23,6 +24,8 @@ import { parseSubmission, type Preset } from "../_lib/submission";
 interface Env extends FirestoreEnv {
   /** R2 bucket holding the gallery thumbnails; bound in wrangler.toml. */
   GALLERY: R2Bucket;
+  /** "true" publishes new posters at once; anything else holds them for approval. Set in wrangler.toml. */
+  GALLERY_AUTO_APPROVE?: string;
 }
 
 /** Seconds the list is kept in Cloudflare's edge cache, so views do not each read Firestore. */
@@ -122,7 +125,8 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
       .filter((d) => d.data.preset && samePoster(d.data.preset as unknown as Preset, preset))
       .sort((a, b) => String(b.data.receivedAt).localeCompare(String(a.data.receivedAt)))[0];
 
-    const fields = { in_gallery: true, approved: false, gallery: gallery as unknown as Doc };
+    const approved = ctx.env.GALLERY_AUTO_APPROVE === "true";
+    const fields = { in_gallery: true, approved, gallery: gallery as unknown as Doc };
     const saved = match
       ? await patchDoc(ctx.env, match.name, fields)
       : await createDoc(ctx.env, "events", {
@@ -132,7 +136,9 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
           country: (ctx.request.cf as { country?: string } | undefined)?.country ?? "unknown",
           ...fields,
         });
-    return json(toItem(saved));
+    // Clear this location's cached list so the new poster shows on the maker's next reload.
+    if (approved) ctx.waitUntil(caches.default.delete(new URL("/api/gallery", ctx.request.url).toString()));
+    return json({ ...toItem(saved), pending: !approved });
   } catch (e) {
     console.error("gallery submit failed", (e as Error).message);
     // Nothing refers to the image now, so do not leave it behind.

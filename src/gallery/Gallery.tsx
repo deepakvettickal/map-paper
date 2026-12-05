@@ -288,8 +288,8 @@ export function Gallery() {
       {submitting && (
         <SubmitForm
           onDone={(item) => {
-            rememberMine(item);
-            setItems((xs) => [{ ...item, pending: true }, ...(xs ?? [])]);
+            if (item.pending) rememberMine(item);
+            setItems((xs) => [item, ...(xs ?? [])]);
           }}
         />
       )}
@@ -321,7 +321,7 @@ function StatsFooter({ stats }: { stats: Stats }) {
     [stats.exports ? n(stats.exports) : null, stats.exports === 1 ? "poster downloaded" : "posters downloaded"],
     // A zero reads as an empty site rather than a fact worth stating.
     [stats.shared ? n(stats.shared) : null, "shared here"],
-    [stats.rolls ? n(stats.rolls) : null, stats.rolls === 1 ? "dice roll" : "dice rolls"],
+    [stats.rolls ? n(stats.rolls) : null, stats.rolls === 1 ? "surprise me roll" : "surprise me rolls"],
     [stats.visits ? n(stats.visits) : null, "visits"],
     [stats.countries ? n(stats.countries) : null, "countries"],
     [stats.city?.name ?? null, "most mapped city"],

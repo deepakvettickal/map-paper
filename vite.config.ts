@@ -92,7 +92,8 @@ function devGallery(): Plugin {
           const id = `local-${Date.now()}`;
           const key = `gallery/${id}/thumb.webp`;
           images.set(key, { type: thumb.type, data: Buffer.from(await thumb.arrayBuffer()) });
-          const item = { id, ...sub, createdAt: new Date().toISOString(), thumbUrl: `/api/gallery-image/${key}` };
+          // Matches production with auto-approve on.
+          const item = { id, ...sub, createdAt: new Date().toISOString(), thumbUrl: `/api/gallery-image/${key}`, pending: false };
           items.unshift(item);
           res.setHeader("content-type", "application/json");
           res.end(JSON.stringify(item));
