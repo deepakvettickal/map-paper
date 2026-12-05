@@ -59,6 +59,12 @@ function HighlightEditor({ h, index }: { h: Highlight; index: number }) {
         />
         <span>{Math.round(h.opacity * 100)}%</span>
       </label>
+      {h.shapes.filter((sh) => sh.kind === "area").length > 1 && (
+        <label className="check" title="Join the selected objects into one shape, with one outline around the outside">
+          <input type="checkbox" checked={h.merge !== false} onChange={(e) => set({ merge: e.target.checked })} />
+          Merge borders
+        </label>
+      )}
       <label className="field">
         Label font
         <select value={h.font} onChange={(e) => set({ font: e.target.value })}>
