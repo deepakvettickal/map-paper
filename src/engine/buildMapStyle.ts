@@ -1,3 +1,4 @@
+import { union } from "polygon-clipping";
 import type {
   ExpressionSpecification,
   LayerSpecification,
@@ -190,19 +191,23 @@ function highlightLayers(spec: StyleSpec, opts: MapStyleOptions) {
       type: "geojson",
       data: {
         type: "FeatureCollection",
-        features: hl.flatMap((h) =>
-          h.shapes.map((sh) => ({
-            type: "Feature" as const,
-            properties: { color: h.color, opacity: h.opacity },
-            geometry:
-              sh.kind === "area"
-                ? { type: "Polygon" as const, coordinates: [[...sh.points, sh.points[0]]] }
-                : { type: "LineString" as const, coordinates: sh.points },
-          })),
-        ),
+        features: hl.flatMap((h) => {
+          const areas = h.shapes.filter((sh) => sh.kind === "area");
+          const lines = h.shapes.filter((sh) => sh.kind === "line");
+          const properties = { color: h.color, opacity: h.opacity };
+          return [
+            ...(areas.length ? [{ type: "Feature" as const, properties, geometry: mergedAreas(h.shapes, areas) }] : []),
+            ...lines.map((sh) => ({
+              type: "Feature" as const,
+              properties,
+              geometry: { type: "LineString" as const, coordinates: sh.points },
+            })),
+          ];
+        }),
       },
     };
     const isArea: ExpressionSpecification = ["==", ["geometry-type"], "Polygon"];
+    // ("Polygon" also matches MultiPolygon features in MapLibre filters.)
     layers.push(
       {
         id: "highlight-fill",
@@ -531,3 +536,29 @@ export function registerPatternProvider(map: import("maplibre-gl").Map) {
     if (p && !map.hasImage(e.id)) map.addImage(e.id, makePattern(p), { pixelRatio: 2 });
   });
 }
+
+/**
+ * One highlight's areas as a single shape. A park spanning several map tiles comes back
+ * as several pieces that overlap a little at the tile edges; drawn separately, the
+ * overlaps show as darker bands and the seams get outlines. Their union fills once and
+ * is outlined only around the outside. Cached per shapes array (replaced, never mutated, on
+ * each edit), since the style is rebuilt on every change.
+ */
+const merged = new WeakMap<Highlight["shapes"], MultiPolygon>();
+function mergedAreas(shapes: Highlight["shapes"], areas: Highlight["shapes"]): MultiPolygon {
+  const hit = merged.get(shapes);
+  if (hit) return hit;
+  const rings = areas.map((sh) => [[...sh.points, sh.points[0]]] as Ring[]);
+  let coordinates: Ring[][];
+  try {
+    coordinates = union(rings[0], ...rings.slice(1)) as Ring[][];
+  } catch {
+    // Degenerate input (a self-crossing hand-drawn shape): draw the pieces as they are.
+    coordinates = rings;
+  }
+  const geom = { type: "MultiPolygon" as const, coordinates };
+  merged.set(shapes, geom);
+  return geom;
+}
+type Ring = [number, number][];
+type MultiPolygon = { type: "MultiPolygon"; coordinates: Ring[][] };
