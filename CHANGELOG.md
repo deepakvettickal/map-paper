@@ -5,6 +5,14 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.8.3] - 2026-12-05
+
+### Fixed
+
+- Adding a poster with large highlights (a big park picked with Select Objects) to the gallery failed with "Bad
+  request", because the config passed the 64 KB limit; downloading one also went uncounted. Both limits are now
+  400 KB, and a config past that gets a clear message instead.
+
 ## [0.8.2] - 2026-12-05
 
 ### Fixed

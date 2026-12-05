@@ -45,3 +45,14 @@ test("refuses a blank name, bad JSON and anything that is not a map-paper poster
     assert.equal(r.ok, false, JSON.stringify(meta));
   }
 });
+
+test("accepts a config with large highlights, refuses one past the limit", async () => {
+  const big = (n: number) => {
+    const points = Array.from({ length: n }, (_, i) => [-0.1 - i / 1e6, 51.5 + i / 1e7]);
+    return form({ styleName: "Hyde Park", preset: { ...preset, highlights: [{ shapes: [{ kind: "area", points }] }] } });
+  };
+  assert.equal((await parseSubmission(big(4000))).ok, true); // ~130 KB, like a big park
+  const r = await parseSubmission(big(20000));
+  assert.equal(r.ok, false);
+  assert.equal(!r.ok && r.status, 413);
+});

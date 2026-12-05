@@ -17,7 +17,9 @@ interface Env extends FirestoreEnv {
 const EVENTS = ["visit", "export", "randomise", "preset_import", "preset_export"] as const;
 type EventName = (typeof EVENTS)[number];
 
-const MAX_BODY = 64 * 1024; // a poster preset is a few KB; anything larger is junk
+// A preset is a few KB, but highlights store every point of the objects picked; the
+// same limit as a gallery submission, so a poster that can be shared is also counted.
+const MAX_BODY = 400 * 1024;
 
 /** Keeps the payload to the fields we expect, at sane sizes. */
 function clean(body: Record<string, unknown>): Record<string, unknown> | null {

@@ -5,7 +5,10 @@
  */
 
 export const LIMITS = { styleName: 60, author: 40, comment: 280 };
-export const MAX_META = 64 * 1024;
+// Highlights store every point of the objects picked, so a big park can make the config
+// well over 100 KB. Two copies (the export and the gallery entry) must still fit in one
+// 1 MiB Firestore document.
+export const MAX_META = 400 * 1024;
 export const MAX_THUMB = 2 * 1024 * 1024;
 
 export interface Preset {
@@ -38,7 +41,8 @@ async function isWebp(f: File) {
 export async function parseSubmission(form: FormData): Promise<Parsed> {
   const meta = form.get("meta");
   const thumb = form.get("thumb");
-  if (typeof meta !== "string" || meta.length > MAX_META) return fail(400, "Bad request");
+  if (typeof meta !== "string") return fail(400, "Bad request");
+  if (meta.length > MAX_META) return fail(413, "This poster's highlights are too detailed to share");
   if (!(thumb instanceof File)) return fail(400, "The poster image is missing");
   if (thumb.size > MAX_THUMB) return fail(413, "That poster is too large to share");
   if (!(await isWebp(thumb))) return fail(400, "That is not a poster image");
