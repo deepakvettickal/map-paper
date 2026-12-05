@@ -3,6 +3,7 @@ import type { EffectsSpec, StyleSpec } from "./config/types";
 import { hasEffects, scaleEffects } from "./engine/effects";
 import { DEFAULT_SIZE_ID, SIZES } from "./config/sizes";
 import { IS_PHONE, onPhoneTurn, phoneSizeId } from "./config/device";
+import { MIN_POINTS, newHighlight, type Highlight, type Shape } from "./config/highlight";
 import { BORDERS, type BorderType } from "./poster/borders";
 import { PLACES } from "./config/places";
 import { parsePreset, type Preset } from "./config/preset";
@@ -12,6 +13,10 @@ import { DEFAULT_STYLE_ID, STYLES } from "./styles";
 
 export const UI_THEMES = ["light", "dark", "amoled"] as const;
 export type UiTheme = (typeof UI_THEMES)[number];
+
+
+/** What a click on the map does while the user is adding a highlight. */
+export type HighlightTool = "pick" | "draw" | null;
 
 export interface ViewState {
   center: [number, number]; // [lng, lat]
@@ -66,6 +71,12 @@ interface PosterStore {
    * own default place.
    */
   locationPinned: boolean;
+  highlights: Highlight[];
+  highlightTool: HighlightTool;
+  /** The highlight that Select mode is adding objects to; a new one starts each time the tool is turned on. */
+  pickGroup: string | null;
+  /** Points placed so far while drawing a highlight by hand. */
+  draft: [number, number][];
   setView: (v: ViewState, userMoved?: boolean) => void;
   jumpTo: (center: [number, number], zoom?: number) => void;
   setSpec: (spec: StyleSpec) => void;
@@ -80,6 +91,16 @@ interface PosterStore {
   randomise: () => void;
   /** Restores a poster exported earlier as JSON. */
   applyPreset: (p: Preset) => void;
+  setHighlightTool: (tool: HighlightTool) => void;
+  addDraftPoint: (p: [number, number]) => void;
+  undoDraftPoint: () => void;
+  /** Closes the drawn shape into a highlight, if it has enough points. */
+  finishDraft: () => void;
+  addHighlight: (shapes: Shape[]) => void;
+  /** Adds a clicked object to the highlight being grouped in Select mode, or removes it if already there. */
+  pickShape: (shape: Shape) => void;
+  updateHighlight: (id: string, patch: Partial<Highlight>) => void;
+  removeHighlight: (id: string) => void;
 }
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -125,6 +146,7 @@ function presetState(p: Preset, fallback?: { sizeId: string; dpi: number }) {
     fxAmount: p.effects?.amount ?? 0.5,
     sizeId: SIZES.find((z) => z.id === p.output?.sizeId)?.id ?? fallback?.sizeId ?? DEFAULT_SIZE_ID,
     dpi: p.output?.dpi ?? fallback?.dpi ?? 300,
+    highlights: clone(p.highlights ?? []),
     drift: null,
   };
 }
@@ -167,6 +189,46 @@ export const usePoster = create<PosterStore>((set) => ({
   // A view opened with explicit ?lat/?lng is already a deliberate place.
   locationPinned: params.has("lat") || params.has("lng"),
   // A user-driven pan/zoom (userMoved) pins the location; programmatic moves don't.
+  highlights: [],
+  highlightTool: null,
+  pickGroup: null,
+  draft: [],
+  setHighlightTool: (highlightTool) => set({ highlightTool, draft: [], pickGroup: null }),
+  addDraftPoint: (p) => set((s) => ({ draft: [...s.draft, p] })),
+  undoDraftPoint: () => set((s) => ({ draft: s.draft.slice(0, -1) })),
+  finishDraft: () =>
+    set((s) =>
+      s.draft.length < MIN_POINTS
+        ? {}
+        : {
+            highlights: [...s.highlights, newHighlight([{ kind: "area", points: s.draft }], s.spec.fonts.subtitle)],
+            draft: [],
+            highlightTool: null,
+          },
+    ),
+  addHighlight: (shapes) =>
+    set((s) => ({
+      highlights: [...s.highlights, newHighlight(shapes, s.spec.fonts.subtitle)],
+      highlightTool: null,
+      draft: [],
+    })),
+  pickShape: (shape) =>
+    set((s) => {
+      const group = s.highlights.find((h) => h.id === s.pickGroup);
+      if (!group) {
+        const h = newHighlight([shape], s.spec.fonts.subtitle);
+        return { highlights: [...s.highlights, h], pickGroup: h.id };
+      }
+      // Clicking an object already in the group takes it back out.
+      const key = JSON.stringify(shape.points);
+      const has = group.shapes.some((x) => JSON.stringify(x.points) === key);
+      const shapes = has ? group.shapes.filter((x) => JSON.stringify(x.points) !== key) : [...group.shapes, shape];
+      if (!shapes.length) return { highlights: s.highlights.filter((h) => h.id !== group.id), pickGroup: null };
+      return { highlights: s.highlights.map((h) => (h.id === group.id ? { ...h, shapes } : h)) };
+    }),
+  updateHighlight: (id, patch) =>
+    set((s) => ({ highlights: s.highlights.map((h) => (h.id === id ? { ...h, ...patch } : h)) })),
+  removeHighlight: (id) => set((s) => ({ highlights: s.highlights.filter((h) => h.id !== id) })),
   setView: (view, userMoved) => set(userMoved ? { view, locationPinned: true } : { view }),
   jumpTo: (center, zoom) =>
     set((s) => ({

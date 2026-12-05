@@ -1,5 +1,6 @@
 import type { StyleSpec } from "./types";
 import type { BorderType } from "../poster/borders";
+import type { Highlight } from "./highlight";
 
 /**
  * A complete poster as plain JSON: the style, the place and every setting that
@@ -18,6 +19,8 @@ export interface Preset {
   border: { type: BorderType | null; scale: number };
   effects: { on: boolean; amount: number };
   output: { sizeId: string; dpi: number };
+  /** Highlighted areas. Optional so configs saved before highlights still load. */
+  highlights?: Highlight[];
 }
 
 export interface PresetSource {
@@ -35,6 +38,7 @@ export interface PresetSource {
   fxAmount: number;
   sizeId: string;
   dpi: number;
+  highlights: Highlight[];
 }
 
 export function toPreset(s: PresetSource): Preset {
@@ -55,6 +59,7 @@ export function toPreset(s: PresetSource): Preset {
     border: { type: s.border, scale: s.borderScale },
     effects: { on: s.fxOn, amount: s.fxAmount },
     output: { sizeId: s.sizeId, dpi: s.dpi },
+    ...(s.highlights.length ? { highlights: s.highlights } : {}),
   };
 }
 

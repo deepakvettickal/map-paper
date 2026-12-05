@@ -4,6 +4,8 @@ import { EffectsRenderer } from "./effects";
 import { buildMapStyle, registerPatternProvider } from "./buildMapStyle";
 import { drawOverlay, loadFonts, type OverlayText } from "../poster/drawOverlay";
 import type { ViewState } from "../store";
+import type { Highlight } from "../config/highlight";
+import { drawHighlightLabels, loadLabelFonts, placeLabels } from "../poster/highlightLabels";
 
 interface ExportOptions {
   spec: StyleSpec;
@@ -19,6 +21,7 @@ interface ExportOptions {
   fx: EffectsSpec | null;
   /** Draw place names on the map. */
   labels: boolean;
+  highlights?: Highlight[];
 }
 
 /**
@@ -45,7 +48,7 @@ export async function renderPoster(opts: ExportOptions): Promise<Blob> {
 
   const map = new maplibregl.Map({
     container,
-    style: buildMapStyle(opts.spec, { labels: opts.labels }),
+    style: buildMapStyle(opts.spec, { labels: opts.labels, highlights: opts.highlights }),
     center: opts.view.center,
     zoom: opts.view.zoom,
     bearing: opts.view.bearing,
@@ -73,6 +76,15 @@ export async function renderPoster(opts: ExportOptions): Promise<Blob> {
       );
     }
     await loadFonts(opts.spec);
+    const highlights = opts.highlights ?? [];
+    await loadLabelFonts(highlights);
+    // The export map has the preview's CSS size, so projecting on it gives the same
+    // label positions as on screen.
+    const labels = placeLabels(highlights, (p) => map.project(p), opts.previewWidth, opts.previewHeight);
+    const paint = (c: CanvasRenderingContext2D) => {
+      drawHighlightLabels(c, opts.width, opts.height, labels);
+      drawOverlay(c, opts.width, opts.height, opts.spec, opts.text);
+    };
 
     const out = document.createElement("canvas");
     out.width = opts.width;
@@ -82,7 +94,7 @@ export async function renderPoster(opts: ExportOptions): Promise<Blob> {
       const overlay = document.createElement("canvas");
       overlay.width = opts.width;
       overlay.height = opts.height;
-      drawOverlay(overlay.getContext("2d")!, opts.width, opts.height, opts.spec, opts.text);
+      paint(overlay.getContext("2d")!);
       const fx = new EffectsRenderer();
       try {
         fx.render(mapCanvas, overlay, opts.width, opts.height, opts.fx);
@@ -92,7 +104,7 @@ export async function renderPoster(opts: ExportOptions): Promise<Blob> {
       }
     } else {
       ctx.drawImage(mapCanvas, 0, 0, opts.width, opts.height);
-      drawOverlay(ctx, opts.width, opts.height, opts.spec, opts.text);
+      paint(ctx);
     }
 
     return await new Promise<Blob>((resolve, reject) =>

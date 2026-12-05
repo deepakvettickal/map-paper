@@ -5,6 +5,32 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.4.0] - 2026-12-05
+
+### Added
+
+- Highlights, a new sidebar section for marking places on the poster.
+  - **Select Objects:** click buildings, parks, water, roads or rivers. Every object clicked while the
+    tool is on joins one highlight, and clicking an object again takes it out.
+  - **Draw a shape:** click corners and double-click to close it.
+  - Each highlight has its own colour, opacity, label, font and size, and is saved with the config.
+  - Labels are Freeform or Callout, and can be dragged anywhere on the poster. A callout's leader line
+    (straight, elbow or curve) follows the label.
+  - Looks: plain text, filled badge, speech bubble, outlined text and text with a shadow.
+- A thocky mechanical-keyboard click on Download PNG, and a double click on Surprise me. Both are synthesised
+  in the browser, so there is no sound file to download.
+- A README section on highlights, with a Hyde Park example.
+
+### Changed
+
+- Download PNG has a dark fill lit by violet and rose glows, after a Uiverse.io design by Javierrocadev.
+- Only Style, Location and Export start expanded in the sidebar; the other sections start folded.
+- Run it locally moved further down the README.
+
+### Removed
+
+- The old README hero image and the script that made it.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

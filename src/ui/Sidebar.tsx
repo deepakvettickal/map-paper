@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { ThemeButton } from "./ThemeButton";
 import { useSheet } from "./useSheet";
+import { fill } from "./range";
+import { HighlightSection } from "./HighlightSection";
+import { playClack, playThock } from "./sound";
 import { IS_PHONE } from "../config/device";
 import { parsePreset, presetFilename, toPreset } from "../config/preset";
 import { telemetry } from "../services/telemetry";
@@ -57,14 +60,12 @@ function buttonGradient(colors: StyleSpec["colors"]) {
   return `linear-gradient(100deg, ${[...picks, picks[0]].join(", ")})`;
 }
 
-/** Sets --fill on a range input so CSS can colour the track up to the thumb. */
-function fill(value: number, min: number, max: number) {
-  return { "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties;
-}
-
-/** A sidebar section whose title toggles it open and closed. Starts expanded. */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(true);
+/**
+ * A sidebar section whose title toggles it open and closed. Only the sections most
+ * people need start expanded, so the panel opens short.
+ */
+function Section({ title, open: initial = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(initial);
   return (
     <section className={open ? undefined : "collapsed"}>
       <h2>
@@ -231,6 +232,7 @@ export function Sidebar() {
         ...px,
         fx: activeEffects(s),
         labels: s.showLabels,
+        highlights: s.highlights,
       });
       const slug = (s.title || "map").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       downloadBlob(blob, `${slug}-${s.spec.id}-${px.width}x${px.height}.png`);
@@ -254,7 +256,7 @@ export function Sidebar() {
         <ThemeButton />
       </header>
 
-      <Section title="Style">
+      <Section title="Style" open>
         <select
           value={s.spec.id}
           onChange={(e) => s.setSpec(STYLES.find((st) => st.id === e.target.value)!)}
@@ -371,6 +373,10 @@ export function Sidebar() {
         </label>
       </Section>
 
+      <Section title="Highlight">
+        <HighlightSection />
+      </Section>
+
       <Section title="Border">
         <select
           value={activeBorder(s)}
@@ -456,6 +462,7 @@ export function Sidebar() {
         <button
           className="surprise"
           onClick={() => {
+            playClack();
             s.randomise();
             const next = usePoster.getState();
             telemetry.randomise(next.spec.id, next.title, next.drift?.percent ?? 0);
@@ -466,12 +473,12 @@ export function Sidebar() {
         <div className="hint">Randomise style, city &amp; palette.</div>
       </section>
 
-      <Section title="Location">
+      <Section title="Location" open>
         <LocationSearch />
         <div className="hint">{formatCoords(s.view.center)} · z{s.view.zoom.toFixed(1)}</div>
       </Section>
 
-      <Section title="Export">
+      <Section title="Export" open>
         <select value={s.sizeId} onChange={(e) => s.set({ sizeId: e.target.value })}>
           {SIZES.map((z) => (
             <option key={z.id} value={z.id}>
@@ -491,7 +498,12 @@ export function Sidebar() {
         <div className="hint">
           {px.width} × {px.height} px
         </div>
-        <button className="primary" onClick={doExport} disabled={status === "Rendering…"}>
+        <button
+          className="primary"
+          onClick={() => {
+            playThock();
+            void doExport();
+          }} disabled={status === "Rendering…"}>
           Download PNG
         </button>
         <div className="row">
