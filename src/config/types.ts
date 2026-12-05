@@ -123,6 +123,9 @@ export interface StyleSpec {
 
 export interface SizePreset {
   id: string;
+  /** The format (aspect ratio family) it belongs to; see FORMATS. */
+  format: string;
+  /** Its name within the format, e.g. "4K". */
   label: string;
   width: number;
   height: number;
