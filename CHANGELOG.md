@@ -5,6 +5,23 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.5.0] - 2026-12-05
+
+### Added
+
+- A GitHub button next to the theme toggle, linking to the repo.
+- Buy Me a Coffee: a Sponsor button on the GitHub repo and a badge in the README.
+
+### Changed
+
+- The colours behind Download PNG now drift slowly like a sea while you hover, as Surprise me does.
+- The poster's shadow is stronger, in every interface theme.
+- README: the TODOs section is gone, and the project layout and getting-started steps are up to date.
+
+### Removed
+
+- The keyboard click sounds on Download PNG and Surprise me.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added
