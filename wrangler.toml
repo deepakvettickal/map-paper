@@ -3,3 +3,8 @@
 name = "map-paper"
 compatibility_date = "2024-11-01"
 pages_build_output_dir = "dist"
+
+# Gallery thumbnails (WebP). Created once with `npx wrangler r2 bucket create map-paper-gallery`.
+[[r2_buckets]]
+binding = "GALLERY"
+bucket_name = "map-paper-gallery"

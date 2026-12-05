@@ -521,6 +521,9 @@ export function Sidebar() {
           <button onClick={savePreset}>Save config</button>
           <button onClick={() => fileRef.current?.click()}>Load config</button>
         </div>
+        <button className="add-gallery" onClick={() => s.setSubmitting(true)}>
+          ✦ Add to Gallery
+        </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={loadPreset} />
         {status && <div className="hint">{status}</div>}
       </Section>

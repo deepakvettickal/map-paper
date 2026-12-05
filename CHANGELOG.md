@@ -5,6 +5,24 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.6.0] - 2026-12-05
+
+### Added
+
+- **The Gallery.** A Gallery tab beside Build, showing posters people have shared, in rows that keep each
+  poster's shape and fit wide and tall posters together. Each shows its style name, author, place, style,
+  resolution and date, with an optional comment, and a Download button that rebuilds the full poster from
+  its saved config.
+- **✦ Add to Gallery** under Export: name your style (or roll for a suggestion), optionally add your name and
+  a comment. Only a small thumbnail is stored, in Cloudflare R2. New posters appear for everyone once
+  approved; the person who posted sees theirs straight away.
+- Running totals under the gallery: posters downloaded, shared, dice rolls, visits, countries, and the most
+  mapped city, which a monthly GitHub Action works out from where posters actually point.
+
+### Changed
+
+- The telemetry Firestore client is shared by the functions and the scripts, and can use a `gcloud` token.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added

@@ -393,3 +393,102 @@ html.phone .sidebar.hint-bounce:not(.open) { animation: sheet-bounce 0.9s ease 1
 @media (prefers-reduced-motion: reduce) {
   button.primary::before { animation: none; }
 }
+
+/* --- Build / Gallery tabs ------------------------------------------------ */
+.app { position: relative; }
+.poster-wrap { padding-top: 44px; }
+/* Plain tabs in the brand's hand-lettered font, underlined by a slightly tilted stroke. */
+.app-tabs {
+  position: fixed; top: 6px; left: 12px; z-index: 30;
+  display: inline-flex; gap: 18px; padding: 4px 12px;
+}
+.app-tabs button {
+  position: relative; width: auto; border: none; background: none; border-radius: 0;
+  padding: 4px 2px 6px; font-family: "Architects Daughter", cursive; font-size: 17px;
+  color: var(--muted); transition: color 0.2s ease;
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
+}
+/* No box: a feathered paper-coloured haze behind both words, with no visible edge, keeps
+   them readable when a dark poster scrolls underneath. */
+.app-tabs { isolation: isolate; }
+.app-tabs::before {
+  content: ""; position: absolute; inset: -14px -26px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--bg) 55%, color-mix(in oklab, var(--bg) 70%, transparent) 75%, transparent);
+}
+.app-tabs button:hover { color: var(--text); }
+.app-tabs button::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: 0; height: 2.5px;
+  border-radius: 2px; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform: scaleX(0) rotate(-1.5deg); transform-origin: left center;
+  transition: transform 0.25s ease;
+}
+.app-tabs button.on { color: var(--text); }
+.app-tabs button.on::after { transform: scaleX(1) rotate(-1.5deg); }
+@media (prefers-reduced-motion: reduce) { .app-tabs button::after { transition: none; } }
+.app.view-gallery .sidebar, .app.view-gallery .poster-wrap { display: none; }
+
+/* --- Gallery ------------------------------------------------------------- */
+.gallery { flex: 1; overflow-y: auto; padding: 64px 40px 60px; background: var(--bg); }
+.gallery-head { margin-bottom: 18px; }
+.gallery-head h1 { font-family: "Architects Daughter", cursive; font-weight: 400; font-size: 30px; margin: 0 0 4px; }
+.gallery-rows { display: flex; flex-direction: column; gap: 34px; }
+.gallery-row { display: flex; }
+.tile { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.tile-img {
+  position: relative; overflow: hidden; border-radius: 3px; background: var(--raise);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+.tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-loading, .tile-failed { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 11px; }
+.tile-loading {
+  background: linear-gradient(100deg, var(--raise) 30%, var(--line) 50%, var(--raise) 70%);
+  background-size: 300% 100%; animation: tile-shimmer 1.4s linear infinite;
+}
+@keyframes tile-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+.tile-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tile-title strong { font-size: 14px; }
+.tile-dl { width: auto; padding: 4px 10px; font-size: 11px; border-radius: 999px; flex-shrink: 0; }
+.tile-meta { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.tile-comment { margin: 2px 0 0; font-size: 12px; line-height: 1.5; font-style: italic; }
+
+/* --- Add to Gallery form --------------------------------------------------- */
+.submit-card {
+  display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap;
+  padding: 22px; margin-bottom: 36px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.submit-preview { position: relative; overflow: hidden; border-radius: 3px; background: var(--raise); max-width: 100%; flex-shrink: 0; }
+.submit-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.submit-fields { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 12px; }
+.submit-fields h2 { margin: 0; font-size: 16px; }
+.submit-fields textarea {
+  font: inherit; color: var(--text); background: var(--raise); border: 1px solid var(--line);
+  border-radius: 4px; padding: 7px 8px; resize: vertical;
+}
+.optional { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; margin-left: 4px; }
+.with-button { display: flex; gap: 6px; }
+.with-button button { width: 40px; flex-shrink: 0; }
+button.add-gallery { margin-top: 2px; border-style: dashed; }
+
+@media (max-width: 760px) {
+  .gallery { padding: 60px 16px 40px; }
+  .submit-card { padding: 16px; gap: 16px; }
+}
+/* Phones: the gallery scrolls on its own and the tabs sit over the wallpaper. */
+html.phone .app.view-gallery .gallery { position: fixed; inset: 0; z-index: 25; }
+html.phone .poster-wrap { padding-top: 44px; }
+/* A tall poster sits centred in its slot, on a soft mat, at its true shape. */
+/* Every tile has its poster's own shape now, so the image fills it with no bars. */
+.tile { min-width: 0; }
+.tile-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-meta, .tile-comment { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.tile.compact .tile-dl { padding: 2px 8px; font-size: 13px; }
+
+/* The footer totals: hand-lettered figures over small labels. */
+.gallery-stats { margin: 72px auto 16px; text-align: center; }
+.gallery-stats-rule { width: 64px; height: 2px; margin: 0 auto 22px; background: var(--line); border-radius: 2px; }
+.gallery-stats-kicker { display: block; margin: 0 0 14px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
+.gallery-stats dl { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px 52px; margin: 0; }
+.gallery-stats dl > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
+.gallery-stats dd { margin: 0; font-family: "Architects Daughter", cursive; font-size: 34px; line-height: 1.1; }
+.gallery-stats dt { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }

@@ -11,6 +11,11 @@ export interface FirestoreEnv {
   /** Service account private key (PEM, with real or escaped newlines). */
   FIREBASE_PRIVATE_KEY: string;
   FIREBASE_PROJECT_ID: string;
+  /**
+   * A ready-made access token, used instead of the service account when set. Scripts on
+   * a developer's machine pass `gcloud auth print-access-token`, so no key file is needed.
+   */
+  FIREBASE_ACCESS_TOKEN?: string;
 }
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -22,6 +27,7 @@ let cachedToken: { token: string; expires: number } | null = null;
 
 /** Mints (and briefly caches) a Google access token from the service account. */
 export async function accessToken(env: FirestoreEnv): Promise<string> {
+  if (env.FIREBASE_ACCESS_TOKEN) return env.FIREBASE_ACCESS_TOKEN;
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && cachedToken.expires > now + 60) return cachedToken.token;
 
@@ -143,25 +149,107 @@ export async function patchDoc(env: FirestoreEnv, name: string, data: Doc): Prom
   return decodeDoc(d);
 }
 
-/** Documents in `collection` whose fields equal every value in `where`. */
+/** A Firestore filter requiring every field in `where` to equal its value. */
+function whereClause(where: Record<string, string | boolean>) {
+  const filters = Object.entries(where).map(([k, v]) => ({
+    fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: toFirestore(v) },
+  }));
+  return filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } };
+}
+
+/**
+ * Documents in `collection` whose fields equal every value in `where`, optionally
+ * sorted. Sorting on another field needs a composite index in Firestore.
+ */
 export async function findDocs(
   env: FirestoreEnv,
   collection: string,
   where: Record<string, string | boolean>,
   limit = 300,
+  orderBy?: { field: string; direction: "ASCENDING" | "DESCENDING" },
 ): Promise<StoredDoc[]> {
-  const filters = Object.entries(where).map(([k, v]) => ({
-    fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: toFirestore(v) },
-  }));
   const rows = (await call<{ document?: RawDoc }[]>(env, `${base(env)}:runQuery`, {
     method: "POST",
     body: JSON.stringify({
       structuredQuery: {
         from: [{ collectionId: collection }],
-        where: filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } },
+        where: whereClause(where),
+        ...(orderBy ? { orderBy: [{ field: { fieldPath: orderBy.field }, direction: orderBy.direction }] } : {}),
         limit,
       },
     }),
   }));
   return rows.filter((r) => r.document).map((r) => decodeDoc(r.document!));
+}
+
+/**
+ * How many documents in `collection` match `where`, using Firestore's count
+ * aggregation, which bills one read per thousand matches rather than one per document.
+ */
+export async function countDocs(env: FirestoreEnv, collection: string, where: Record<string, string | boolean>): Promise<number> {
+  const rows = await call<{ result?: { aggregateFields?: { n?: FsValue } } }[]>(env, `${base(env)}:runAggregationQuery`, {
+    method: "POST",
+    body: JSON.stringify({
+      structuredAggregationQuery: {
+        structuredQuery: {
+          from: [{ collectionId: collection }],
+          where: whereClause(where),
+        },
+        aggregations: [{ alias: "n", count: {} }],
+      },
+    }),
+  });
+  const n = rows[0]?.result?.aggregateFields?.n;
+  return n ? Number(fromFirestore(n)) : 0;
+}
+
+/** One document by its path within the database, e.g. "stats/summary"; null when missing. */
+export async function getDoc(env: FirestoreEnv, path: string): Promise<StoredDoc | null> {
+  try {
+    return decodeDoc(await call<RawDoc>(env, `${base(env)}/${path}`, { method: "GET" }));
+  } catch (e) {
+    if (String((e as Error).message).startsWith("firestore 404")) return null;
+    throw e;
+  }
+}
+
+/** Creates or replaces the document at `path`, e.g. "stats/summary". */
+export async function setDoc(env: FirestoreEnv, path: string, data: Doc): Promise<StoredDoc> {
+  const fields = (toFirestore(data) as { mapValue: { fields: unknown } }).mapValue.fields;
+  return decodeDoc(await call<RawDoc>(env, `${base(env)}/${path}`, { method: "PATCH", body: JSON.stringify({ fields }) }));
+}
+
+/**
+ * Every document in `collection` matching `where`, read in pages of `page`, keeping only
+ * the listed top-level `fields` to cut the transfer. For batch jobs, not page loads:
+ * it costs one read per document.
+ */
+export async function scanDocs(
+  env: FirestoreEnv,
+  collection: string,
+  where: Record<string, string | boolean>,
+  fields: string[],
+  page = 500,
+): Promise<StoredDoc[]> {
+  const out: StoredDoc[] = [];
+  let after: string | null = null;
+  for (;;) {
+    const rows: { document?: RawDoc }[] = await call<{ document?: RawDoc }[]>(env, `${base(env)}:runQuery`, {
+      method: "POST",
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: collection }],
+          where: whereClause(where),
+          select: { fields: fields.map((f) => ({ fieldPath: f })) },
+          orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+          ...(after ? { startAt: { values: [{ referenceValue: after }], before: false } } : {}),
+          limit: page,
+        },
+      }),
+    });
+    const docs = rows.filter((r) => r.document).map((r) => r.document!);
+    out.push(...docs.map(decodeDoc));
+    if (docs.length < page) return out;
+    after = docs[docs.length - 1].name;
+  }
 }

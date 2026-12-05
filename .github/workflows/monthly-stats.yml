@@ -1,0 +1,27 @@
+# Recomputes the gallery totals that need every event read (most mapped city, number
+# of countries) and saves them to Firestore's stats/summary. See scripts/monthly-stats.ts.
+name: Monthly gallery stats
+
+on:
+  schedule:
+    - cron: "0 6 1 * *" # 06:00 UTC on the 1st of each month
+  workflow_dispatch: # and on demand, from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # runs the TypeScript script directly
+          cache: npm
+      - run: npm ci
+      - run: node scripts/monthly-stats.ts --apply
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+          FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}

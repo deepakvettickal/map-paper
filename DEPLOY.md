@@ -64,8 +64,42 @@ memory, so a reload starts a new one and nothing is written to the device for an
 | `randomise` | style, city, how far the palette drifted |
 | `preset_export`, `preset_import` | style |
 
-The poster config saved with each download is the same JSON the app can import, which is what the planned
-gallery will replay.
+The poster config saved with each download is the same JSON the app can import. Gallery entries keep it too,
+so Download in the gallery rebuilds the full poster from it.
+
+## 4. The gallery
+
+**Thumbnails in R2.** Each gallery entry stores one WebP thumbnail (about 250 KB) in an R2 bucket; the full
+poster is never stored. R2 is free up to 10 GB, with no charge for downloads. Once per account:
+
+```bash
+npx wrangler login
+npx wrangler r2 bucket create map-paper-gallery
+```
+
+The bucket is bound as `GALLERY` in [`wrangler.toml`](wrangler.toml), so deploys pick it up.
+
+**Approving posters.** New entries are saved with `approved: false` and stay hidden from everyone but the
+person who posted until you approve them: in the Firestore console, open the entry in `events` and set
+`approved` to `true`. The list is cached at the edge for a minute, so it shows up within a minute.
+
+**Index.** The gallery list is sorted newest-first by Firestore, which needs one composite index:
+
+```bash
+gcloud firestore indexes composite create --collection-group=events --query-scope=COLLECTION \
+  --field-config=field-path=in_gallery,order=ascending --field-config=field-path=approved,order=ascending \
+  --field-config=field-path=gallery.at,order=descending
+```
+
+**Totals.** `/api/stats` counts downloads, shares, dice rolls and visits live, cached for ten minutes at the
+edge. The most mapped city and the number of countries need every event read, so
+[`monthly-stats.yml`](.github/workflows/monthly-stats.yml) runs `scripts/monthly-stats.ts` on the 1st of each
+month and saves them to `stats/summary`. It needs `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and
+`FIREBASE_PRIVATE_KEY` as GitHub repository secrets. Run it by hand from the Actions tab, or locally:
+
+```bash
+FIREBASE_PROJECT_ID=… FIREBASE_ACCESS_TOKEN="$(gcloud auth print-access-token)" node scripts/monthly-stats.ts --apply
+```
 
 ## Running the function locally
 

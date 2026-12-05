@@ -28,6 +28,13 @@ alone, or a **Callout**, which keeps a line back to the shape. Drag the label an
 callout's line follows it. Looks include plain text, a filled badge, a speech bubble, outlined text and text
 with a shadow. Highlights are saved with **Save config** and come out exactly the same in the exported PNG.
 
+## The gallery
+
+The **Gallery** tab shows posters people have shared. Press **✦ Add to Gallery** under Export to add yours
+with a style name, and optionally your name and a comment. Anyone can download a shared poster at full size:
+it is rebuilt from its saved config, exactly as Download PNG makes it. Under the posters are a few running
+totals: downloads, shares, dice rolls, visits, countries, and the most mapped city.
+
 ## The styles
 
 Each style is a single JSON file in [`src/styles/`](src/styles/), so adding one means adding a file rather
@@ -189,7 +196,7 @@ The site is a static build plus one serverless function on Cloudflare Pages; see
 
 Usage is counted anonymously: visits, exports, randomisations and config saves. There are no cookies, no fingerprinting and no third-party analytics. The session id lives only in memory, so
 nothing is written to the visitor's device for analytics and no consent banner is needed. The only things kept
-in `localStorage` are the interface theme and when the map hint was last shown. Downloads also record the poster config, which is what the planned gallery will replay.
+in `localStorage` are the interface theme and when the map hint was last shown. Downloads also record the poster config. Posters shared to the gallery keep their config and a small thumbnail, and nothing else.
 
 The browser never touches the database. Events go to this site's own `/api/event`, which holds the
 credentials and writes to Firestore; [`firestore.rules`](firestore.rules) denies every client read and write.

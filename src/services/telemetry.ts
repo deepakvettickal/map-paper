@@ -18,6 +18,12 @@ export type EventName = "visit" | "export" | "randomise" | "preset_import" | "pr
 const SESSION_ID = randomId();
 
 /**
+ * This page load's session id. The gallery sends it so the server can attach a
+ * submission to the export the same visitor just made.
+ */
+export const sessionId = () => SESSION_ID;
+
+/**
  * crypto.randomUUID exists only on HTTPS and localhost, so a plain-HTTP page (a phone
  * testing the dev server over Wi-Fi) falls back to getRandomValues, which works anywhere.
  */
