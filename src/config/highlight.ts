@@ -27,6 +27,11 @@ export interface Highlight {
   offset: [number, number];
   leader: LeaderStyle;
   labelStyle: LabelStyle;
+  /**
+   * Joins the areas into one shape, filled once and outlined only around the outside.
+   * Optional so older configs load; anything but false merges.
+   */
+  merge?: boolean;
 }
 
 export const LABEL_PLACEMENTS = ["free", "callout"] as const;

@@ -11,7 +11,8 @@ patch, and anything that breaks saved configs or `?style=` links bumps the major
 
 - A highlight made of several selected objects, such as a park that spans map tiles, showed darker bands where
   the pieces overlapped and outlines along the seams. The pieces are now merged into one shape, filled once and
-  outlined only around the outside.
+  outlined only around the outside. A **Merge borders** checkbox on the highlight card, on by default, turns
+  this off.
 
 ## [0.8.1] - 2026-12-05
 

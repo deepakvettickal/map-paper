@@ -196,7 +196,15 @@ function highlightLayers(spec: StyleSpec, opts: MapStyleOptions) {
           const lines = h.shapes.filter((sh) => sh.kind === "line");
           const properties = { color: h.color, opacity: h.opacity };
           return [
-            ...(areas.length ? [{ type: "Feature" as const, properties, geometry: mergedAreas(h.shapes, areas) }] : []),
+            ...(h.merge === false
+              ? areas.map((sh) => ({
+                  type: "Feature" as const,
+                  properties,
+                  geometry: { type: "Polygon" as const, coordinates: [[...sh.points, sh.points[0]]] },
+                }))
+              : areas.length
+                ? [{ type: "Feature" as const, properties, geometry: mergedAreas(h.shapes, areas) }]
+                : []),
             ...lines.map((sh) => ({
               type: "Feature" as const,
               properties,
