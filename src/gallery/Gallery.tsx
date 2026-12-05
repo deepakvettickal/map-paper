@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePoster } from "../store";
 import { previewSize } from "../poster/Poster";
+import { GitHubLink } from "../ui/GitHubLink";
+import { ThemeButton } from "../ui/ThemeButton";
 import { parsePreset, toPreset, type Preset } from "../config/preset";
 import { fetchGallery, rememberMine, stillPending, submitToGallery, type GalleryItem } from "../services/gallery";
 import { sessionId } from "../services/telemetry";
@@ -316,6 +318,10 @@ export function Gallery() {
           }}
         />
       )}
+      <div className="brand-actions gallery-actions">
+        <GitHubLink />
+        <ThemeButton />
+      </div>
       <header className="gallery-head">
         <p className="hint">Posters made and shared.</p>
       </header>
