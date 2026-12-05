@@ -151,7 +151,8 @@ function Tile({ item, w, h }: Slot) {
             title="Open in Build to change it"
             aria-label="Open this poster in Build to change it"
           >
-            {compact ? "✎" : "Edit"}
+            <TileIcon d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" />
+            {!compact && "Edit"}
           </button>
           <button
             type="button"
@@ -161,7 +162,8 @@ function Tile({ item, w, h }: Slot) {
             title="Download this poster as a PNG"
             aria-label="Download this poster as a PNG"
           >
-            {compact ? (busy ? "…" : "↓") : busy ? "Rendering…" : "Download"}
+            <TileIcon d="M12 4v11 M7 10l5 5 5-5 M5 20h14" />
+            {compact ? (busy ? "…" : null) : busy ? "Rendering…" : "Download"}
           </button>
         </div>
         <div className="tile-meta">
@@ -362,5 +364,14 @@ function StatsFooter({ stats }: { stats: Stats }) {
           ))}
       </dl>
     </footer>
+  );
+}
+
+/** Edit and Download share one line icon style, so the pair reads as a set. */
+function TileIcon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
   );
 }

@@ -170,7 +170,7 @@ Then:
 output size. **Load config** puts it all back. Handy for keeping a look you like, or sending one to someone
 else.
 
-In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The button in the corner cycles the interface between light, dark and AMOLED black. Click a
+In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The button in the corner cycles the interface between light, dark (the poster on a gradient of its own colours) and AMOLED black. Click a
 section title to fold it away.
 
 On a phone the poster fills the screen and the controls slide up from the bottom. Export starts on Phone
