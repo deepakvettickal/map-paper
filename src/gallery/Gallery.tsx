@@ -275,7 +275,6 @@ export function Gallery() {
         />
       )}
       <header className="gallery-head">
-        <h1>Gallery</h1>
         <p className="hint">Posters made and shared.</p>
       </header>
       <div ref={listRef} className="gallery-rows">
@@ -296,18 +295,17 @@ export function Gallery() {
 }
 
 
-/**
- * A colophon under the gallery, like the back page of a printed atlas: a row of
- * hand-lettered figures, then the most mapped city set large.
- */
+/** A colophon under the gallery, like the back page of a printed atlas: hand-lettered figures. */
 function StatsFooter({ stats }: { stats: Stats }) {
   const n = (v: number) => v.toLocaleString();
-  const figures: [number | null, string][] = [
-    [stats.exports, stats.exports === 1 ? "poster downloaded" : "posters downloaded"],
-    [stats.shared, "shared here"],
-    [stats.rolls, stats.rolls === 1 ? "dice roll" : "dice rolls"],
-    [stats.visits, "visits"],
-    [stats.countries, "countries"],
+  const figures: [string | null, string][] = [
+    [stats.exports ? n(stats.exports) : null, stats.exports === 1 ? "poster downloaded" : "posters downloaded"],
+    // A zero reads as an empty site rather than a fact worth stating.
+    [stats.shared ? n(stats.shared) : null, "shared here"],
+    [stats.rolls ? n(stats.rolls) : null, stats.rolls === 1 ? "dice roll" : "dice rolls"],
+    [stats.visits ? n(stats.visits) : null, "visits"],
+    [stats.countries ? n(stats.countries) : null, "countries"],
+    [stats.city?.name ?? null, "most mapped city"],
   ];
   return (
     <footer className="gallery-stats">
@@ -315,24 +313,14 @@ function StatsFooter({ stats }: { stats: Stats }) {
       <p className="gallery-stats-kicker">So far</p>
       <dl>
         {figures
-          // A zero reads as an empty site rather than a fact worth stating.
-          .filter(([v]) => !!v)
+          .filter(([v]) => v)
           .map(([value, label]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{n(value!)}</dd>
+              <dd>{value}</dd>
             </div>
           ))}
       </dl>
-      {stats.city && (
-        <div className="gallery-city">
-          <span className="gallery-stats-kicker">Most mapped city</span>
-          <strong>{stats.city.name}</strong>
-          <span className="hint">
-            {stats.city.country ? `${stats.city.country} · ` : ""}chosen by {n(stats.city.times)} people · updated monthly
-          </span>
-        </div>
-      )}
     </footer>
   );
 }

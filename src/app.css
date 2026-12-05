@@ -401,19 +401,24 @@ html.phone .sidebar.hint-bounce:not(.open) { animation: sheet-bounce 0.9s ease 1
 .app-tabs {
   position: fixed; top: 6px; left: 12px; z-index: 30;
   display: inline-flex; gap: 18px; padding: 4px 12px;
-  /* Page-coloured, so posters scrolling underneath do not show through the tabs. */
-  background: var(--bg); border-radius: 10px;
-  box-shadow: 0 0 12px 6px var(--bg);
 }
 .app-tabs button {
   position: relative; width: auto; border: none; background: none; border-radius: 0;
   padding: 4px 2px 6px; font-family: "Architects Daughter", cursive; font-size: 17px;
   color: var(--muted); transition: color 0.2s ease;
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
+}
+/* No box: a feathered paper-coloured haze behind both words, with no visible edge, keeps
+   them readable when a dark poster scrolls underneath. */
+.app-tabs { isolation: isolate; }
+.app-tabs::before {
+  content: ""; position: absolute; inset: -14px -26px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--bg) 55%, color-mix(in oklab, var(--bg) 70%, transparent) 75%, transparent);
 }
 .app-tabs button:hover { color: var(--text); }
 .app-tabs button::after {
   content: ""; position: absolute; left: -2px; right: -2px; bottom: 0; height: 2.5px;
-  border-radius: 2px; background: var(--accent);
+  border-radius: 2px; background: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transform: scaleX(0) rotate(-1.5deg); transform-origin: left center;
   transition: transform 0.25s ease;
 }
@@ -479,7 +484,7 @@ html.phone .poster-wrap { padding-top: 44px; }
 .tile-meta, .tile-comment { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .tile.compact .tile-dl { padding: 2px 8px; font-size: 13px; }
 
-/* The footer totals: hand-lettered figures over small labels, then the top city set large. */
+/* The footer totals: hand-lettered figures over small labels. */
 .gallery-stats { margin: 72px auto 16px; text-align: center; }
 .gallery-stats-rule { width: 64px; height: 2px; margin: 0 auto 22px; background: var(--line); border-radius: 2px; }
 .gallery-stats-kicker { display: block; margin: 0 0 14px; color: var(--muted); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
@@ -487,14 +492,3 @@ html.phone .poster-wrap { padding-top: 44px; }
 .gallery-stats dl > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
 .gallery-stats dd { margin: 0; font-family: "Architects Daughter", cursive; font-size: 34px; line-height: 1.1; }
 .gallery-stats dt { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
-.gallery-city { display: flex; flex-direction: column; align-items: center; margin-top: 44px; }
-.gallery-city .gallery-stats-kicker { margin-bottom: 4px; }
-.gallery-city strong {
-  position: relative; font-family: "Architects Daughter", cursive; font-weight: 400; font-size: 52px; line-height: 1.15;
-}
-/* The same tilted accent stroke as the active tab. */
-.gallery-city strong::after {
-  content: ""; position: absolute; left: 4%; right: 4%; bottom: 4px; height: 3px; border-radius: 2px;
-  background: var(--accent); transform: rotate(-1.5deg);
-}
-.gallery-city .hint { margin-top: 10px; }
