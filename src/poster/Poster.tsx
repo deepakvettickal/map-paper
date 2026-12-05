@@ -6,6 +6,7 @@ import { drawOverlay, loadFonts } from "./drawOverlay";
 import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { EffectsRenderer } from "../engine/effects";
 import { SIZES } from "../config/sizes";
+import { IS_PHONE } from "../config/device";
 
 const HINT_KEY = "mp-map-hint";
 // Long enough not to nag, short enough that a returning visitor is reminded.
@@ -76,7 +77,8 @@ export function Poster() {
   useLayoutEffect(() => {
     const el = wrapRef.current!;
     const fit = () => {
-      const pad = 32;
+      // Phones show the wallpaper nearly edge to edge.
+      const pad = IS_PHONE ? 12 : 32;
       const aw = el.clientWidth - pad * 2;
       const ah = el.clientHeight - pad * 2;
       const ratio = size.width / size.height;

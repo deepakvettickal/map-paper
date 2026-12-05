@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { ThemeButton } from "./ThemeButton";
+import { useSheet } from "./useSheet";
+import { IS_PHONE } from "../config/device";
 import { parsePreset, presetFilename, toPreset } from "../config/preset";
 import { telemetry } from "../services/telemetry";
 import { BORDERS, BORDER_LABELS } from "../poster/borders";
@@ -170,6 +172,7 @@ function LocationSearch() {
 
 export function Sidebar() {
   const s = usePoster();
+  const sheet = useSheet();
   const [status, setStatus] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const size = SIZES.find((z) => z.id === s.sizeId)!;
@@ -240,8 +243,13 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar" style={{ "--btn-gradient": gradient } as React.CSSProperties}>
-      <header className="brand">
+    <aside
+      ref={sheet.sheetRef}
+      className={`sidebar${sheet.open ? " open" : ""}${sheet.touched ? "" : " hint-bounce"}`}
+      style={{ "--btn-gradient": gradient } as React.CSSProperties}
+    >
+      <header className="brand" {...(IS_PHONE ? sheet.handle : {})}>
+        {IS_PHONE && <span className="sheet-grip" aria-hidden="true" />}
         <h1>map-paper</h1>
         <ThemeButton />
       </header>

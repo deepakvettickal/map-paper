@@ -5,6 +5,26 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.3.0] - 2026-12-05
+
+### Added
+
+- A phone layout. The poster fills the screen and the controls live in a bottom sheet: swipe the
+  map-paper bar up to open it, swipe down or tap to close. The bar bounces twice after loading so it is
+  easy to find. Tablets and desktops keep the side panel.
+- On a phone, Export defaults to Phone wallpaper, and to Desktop 1080p when the phone is held sideways.
+  Turning the phone switches between the two, but never overrides a size you picked yourself.
+- `?phone=1` forces the phone layout, for checking it on a desktop browser.
+
+### Changed
+
+- The README now opens with a screenshot of the app.
+
+### Fixed
+
+- The app failed to start when opened over plain HTTP (for example a phone testing the dev server over
+  Wi-Fi), because `crypto.randomUUID` only exists on secure pages. The live HTTPS site was not affected.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
@@ -37,5 +57,6 @@ patch, and anything that breaks saved configs or `?style=` links bumps the major
 - First release: 41 styles, the art renderer, borders, text, Surprise me, saved configs and PNG export up to
   8K and 300 DPI.
 
+[0.3.0]: https://github.com/deepakvettickal/map-paper/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/deepakvettickal/map-paper/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/deepakvettickal/map-paper/releases/tag/v0.1.0

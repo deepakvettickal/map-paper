@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { EffectsSpec, StyleSpec } from "./config/types";
 import { hasEffects, scaleEffects } from "./engine/effects";
 import { DEFAULT_SIZE_ID, SIZES } from "./config/sizes";
+import { IS_PHONE, onPhoneTurn, phoneSizeId } from "./config/device";
 import { BORDERS, type BorderType } from "./poster/borders";
 import { PLACES } from "./config/places";
 import { parsePreset, type Preset } from "./config/preset";
@@ -216,6 +217,9 @@ export const usePoster = create<PosterStore>((set) => ({
   applyPreset: (p) =>
     set((s) => ({ ...presetState(p, s), jumpToken: s.jumpToken + 1, locationPinned: true })),
   ...(DEFAULT_PRESET ? presetState(DEFAULT_PRESET) : {}),
+  // On a phone the natural thing to make is a wallpaper for that phone, or a
+  // 1080p widescreen when it is held sideways.
+  ...(IS_PHONE && !params.has("size") ? { sizeId: phoneSizeId() } : {}),
   randomise: () =>
     set((s) => {
       const pick = <T,>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)];
@@ -269,6 +273,15 @@ export const usePoster = create<PosterStore>((set) => ({
       };
     }),
 }));
+
+// Turning the phone swaps between its two default sizes, but never overrides a
+// size the user picked themselves.
+if (IS_PHONE) {
+  onPhoneTurn((sizeId) => {
+    const s = usePoster.getState();
+    if (s.sizeId === "phone" || s.sizeId === "desktop-1080p") s.set({ sizeId });
+  });
+}
 
 if (import.meta.env.DEV) (window as unknown as { __store: unknown }).__store = usePoster;
 

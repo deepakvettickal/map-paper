@@ -6,6 +6,9 @@ import { Sidebar } from "./ui/Sidebar";
 import { usePoster } from "./store";
 import { telemetry } from "./services/telemetry";
 import "./app.css";
+import { IS_PHONE } from "./config/device";
+
+if (IS_PHONE) document.documentElement.classList.add("phone");
 
 function App() {
   const uiTheme = usePoster((s) => s.uiTheme);

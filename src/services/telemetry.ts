@@ -15,7 +15,16 @@ export type EventName = "visit" | "export" | "randomise" | "preset_import" | "pr
 // Held in memory only, so analytics writes nothing to the visitor's device and
 // needs no consent banner under the ePrivacy rules (EU) or PECR (UK). A reload
 // starts a new session, which is fine for counting.
-const SESSION_ID = crypto.randomUUID();
+const SESSION_ID = randomId();
+
+/**
+ * crypto.randomUUID exists only on HTTPS and localhost, so a plain-HTTP page (a phone
+ * testing the dev server over Wi-Fi) falls back to getRandomValues, which works anywhere.
+ */
+function randomId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 /** Referrer host only: enough to see where people arrive from, nothing more. */
 function referrerHost(): string | undefined {
