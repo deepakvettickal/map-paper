@@ -18,6 +18,9 @@ export type UiTheme = (typeof UI_THEMES)[number];
 /** What a click on the map does while the user is adding a highlight. */
 export type HighlightTool = "pick" | "draw" | null;
 
+/** Which screen is showing: the poster editor or the shared gallery. */
+export type AppView = "build" | "gallery";
+
 export interface ViewState {
   center: [number, number]; // [lng, lat]
   zoom: number;
@@ -75,6 +78,9 @@ interface PosterStore {
   highlightTool: HighlightTool;
   /** The highlight that Select mode is adding objects to; a new one starts each time the tool is turned on. */
   pickGroup: string | null;
+  appView: AppView;
+  /** True while the Add to Gallery form is open. */
+  submitting: boolean;
   /** Points placed so far while drawing a highlight by hand. */
   draft: [number, number][];
   setView: (v: ViewState, userMoved?: boolean) => void;
@@ -99,6 +105,8 @@ interface PosterStore {
   addHighlight: (shapes: Shape[]) => void;
   /** Adds a clicked object to the highlight being grouped in Select mode, or removes it if already there. */
   pickShape: (shape: Shape) => void;
+  setAppView: (v: AppView) => void;
+  setSubmitting: (v: boolean) => void;
   updateHighlight: (id: string, patch: Partial<Highlight>) => void;
   removeHighlight: (id: string) => void;
 }
@@ -192,6 +200,8 @@ export const usePoster = create<PosterStore>((set) => ({
   highlights: [],
   highlightTool: null,
   pickGroup: null,
+  appView: "build",
+  submitting: false,
   draft: [],
   setHighlightTool: (highlightTool) => set({ highlightTool, draft: [], pickGroup: null }),
   addDraftPoint: (p) => set((s) => ({ draft: [...s.draft, p] })),
@@ -228,6 +238,8 @@ export const usePoster = create<PosterStore>((set) => ({
     }),
   updateHighlight: (id, patch) =>
     set((s) => ({ highlights: s.highlights.map((h) => (h.id === id ? { ...h, ...patch } : h)) })),
+  setAppView: (appView) => set({ appView, highlightTool: null, draft: [], pickGroup: null }),
+  setSubmitting: (submitting) => set(submitting ? { submitting, appView: "gallery" } : { submitting }),
   removeHighlight: (id) => set((s) => ({ highlights: s.highlights.filter((h) => h.id !== id) })),
   setView: (view, userMoved) => set(userMoved ? { view, locationPinned: true } : { view }),
   jumpTo: (center, zoom) =>

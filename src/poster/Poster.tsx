@@ -49,6 +49,9 @@ function inside([x, y]: [number, number], ring: number[][]) {
   return hit;
 }
 
+/** Height kept clear at the top of the poster area for the Build / Gallery tabs. */
+const TABS_SPACE = 44;
+
 /**
  * Map layers a click can pick, i.e. everything drawn from the tiles except the plain
  * land background and road casings. The topmost hit wins, so a road over a park picks
@@ -144,8 +147,9 @@ export function Poster() {
       // Phones show the wallpaper nearly edge to edge.
       const pad = IS_PHONE ? 12 : 32;
       const aw = el.clientWidth - pad * 2;
-      const ah = el.clientHeight - pad * 2;
-      // A hidden or not-yet-laid-out wrapper: keep the last size rather than collapse to zero.
+      // Leave room above the poster for the Build / Gallery tabs.
+      const ah = el.clientHeight - pad * 2 - TABS_SPACE;
+      // Hidden (the gallery is showing): keep the last size rather than collapse to zero.
       if (aw <= 0 || ah <= 0) return;
       const ratio = size.width / size.height;
       const width = Math.floor(Math.min(aw, ah * ratio));

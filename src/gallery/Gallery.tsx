@@ -1,0 +1,338 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { usePoster } from "../store";
+import { toPreset, type Preset } from "../config/preset";
+import { fetchGallery, submitToGallery, type GalleryItem } from "../services/gallery";
+import { sessionId } from "../services/telemetry";
+import { downloadBlob } from "../engine/exportPng";
+import { STYLES } from "../styles";
+import { DEFAULT_SIZE_ID, SIZES, pixelSize } from "../config/sizes";
+import type { Stats } from "../../functions/_lib/stats";
+import { aspect, cachedThumbnail, galleryThumbnail, renderPreset, thumbnail } from "./render";
+import { handle, styleName as suggestName } from "./names";
+
+const GAP = 28;
+/** How far ahead the layout may look for a poster that finishes a row neatly. */
+const LOOKAHEAD = 8;
+
+interface Slot {
+  item: GalleryItem;
+  w: number;
+  h: number;
+}
+
+/**
+ * Google Photos-style justified rows: every row fills the width and every poster keeps
+ * its true shape. Rows are filled in order, but when the next poster would leave a row
+ * too tall or squash it too short, a poster from a little further on that lands closer
+ * to the target height takes its place. Mixed shapes then sit together, and no row is
+ * left awkwardly tall or thin.
+ */
+function packRows(items: GalleryItem[], width: number, target: number): Slot[][] {
+  const left = [...items];
+  const rows: Slot[][] = [];
+  while (left.length) {
+    const row: GalleryItem[] = [];
+    let sum = 0;
+    const heightWith = (a: number) => (width - GAP * row.length) / (sum + a);
+    for (;;) {
+      if (!left.length) break;
+      const window = left.slice(0, LOOKAHEAD);
+      const hs = window.map((it) => heightWith(aspect(it.preset)));
+      // Can any of the next few close the row near the target height?
+      const closers = hs.map((h, i) => [h, i] as const).filter(([h]) => h <= target * 1.15);
+      if (closers.length) {
+        const [, i] = closers.reduce((best, c) => (Math.abs(c[0] - target) < Math.abs(best[0] - target) ? c : best));
+        const [it] = left.splice(i, 1);
+        row.push(it);
+        sum += aspect(it.preset);
+        break;
+      }
+      // Not yet: the row needs more width, so take the next poster in order.
+      const it = left.shift()!;
+      row.push(it);
+      sum += aspect(it.preset);
+    }
+    // The last row keeps the target height rather than stretching a lone poster huge.
+    const h = Math.min((width - GAP * (row.length - 1)) / sum, left.length ? Infinity : target);
+    rows.push(row.map((item) => ({ item, w: aspect(item.preset) * h, h })));
+  }
+  return rows;
+}
+
+/** The PNG Download makes, e.g. "3840 × 2160 px", so its size is no surprise. */
+function resolution(p: Preset) {
+  const size = SIZES.find((z) => z.id === p.output?.sizeId) ?? SIZES.find((z) => z.id === DEFAULT_SIZE_ID)!;
+  const { width, height } = pixelSize(size, p.output?.dpi ?? 300);
+  return `${width} × ${height} px`;
+}
+
+function baseStyleName(p: Preset) {
+  return STYLES.find((s) => s.id === p.spec.id)?.name ?? p.spec.name;
+}
+
+/** Narrower than this, a tile's caption folds Download into an icon. */
+const COMPACT_TILE = 240;
+
+function Tile({ item, w, h }: Slot) {
+  const [src, setSrc] = useState<string | null>(item.thumbUrl ?? null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    // Stored entries show their saved image. Older ones without one are rendered here,
+    // once per page load, at the tile's on-screen size times the screen density.
+    if (item.thumbUrl) return;
+    let live = true;
+    const px = Math.min(1400, Math.round(w * Math.min(2, window.devicePixelRatio || 1)));
+    cachedThumbnail(item.id, item.preset, px).then(
+      (url) => live && setSrc(url),
+      () => live && setFailed(true),
+    );
+    return () => {
+      live = false;
+    };
+    // Render once per item; resizing only rescales the image.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id]);
+
+  const download = async () => {
+    setBusy(true);
+    try {
+      // Built from the saved config, the same way Download PNG makes it.
+      const blob = await renderPreset(item.preset);
+      const slug = item.styleName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      downloadBlob(blob, `${slug}-${item.preset.spec.id}.png`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const compact = w < COMPACT_TILE;
+  const date = new Date(item.createdAt);
+  return (
+    <figure className={`tile${compact ? " compact" : ""}`} style={{ width: w }}>
+      <div className="tile-img" style={{ height: h }}>
+        {src ? (
+          <img src={src} alt={`${item.styleName}: ${item.preset.text.title}`} loading="lazy" onError={() => setFailed(true)} />
+        ) : (
+          <div className={failed ? "tile-failed" : "tile-loading"}>{failed ? "Could not render" : ""}</div>
+        )}
+      </div>
+      <figcaption>
+        <div className="tile-title">
+          <strong title={item.styleName}>{item.styleName}</strong>
+          <button
+            type="button"
+            className="tile-dl"
+            onClick={download}
+            disabled={busy}
+            title="Download this poster as a PNG"
+            aria-label="Download this poster as a PNG"
+          >
+            {compact ? (busy ? "…" : "↓") : busy ? "Rendering…" : "Download"}
+          </button>
+        </div>
+        <div className="tile-meta">
+          {item.author ? `by ${item.author} · ` : ""}
+          {item.preset.text.title || "Untitled place"} · {baseStyleName(item.preset)} · {resolution(item.preset)}
+          {Number.isNaN(date.getTime()) ? "" : ` · ${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`}
+        </div>
+        {item.comment && <p className="tile-comment">{item.comment}</p>}
+      </figcaption>
+    </figure>
+  );
+}
+
+function SubmitForm({ onDone }: { onDone: (item: GalleryItem) => void }) {
+  const close = () => usePoster.getState().setSubmitting(false);
+  const preset = useMemo(() => toPreset(usePoster.getState()), []);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [author, setAuthor] = useState("");
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
+  // Shown as placeholders, and used as-is if the fields are left blank.
+  const suggestion = useMemo(() => ({ name: suggestName(), author: handle() }), []);
+
+  useEffect(() => {
+    let live = true;
+    thumbnail(preset, 520).then((u) => live && setPreview(u), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [preset]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSending("Rendering your poster…");
+    setError(null);
+    try {
+      // The gallery stores the thumbnail, so it is made once, here.
+      const thumb = await galleryThumbnail(preset);
+      setSending("Adding…");
+      const item = await submitToGallery(
+        { styleName: name.trim() || suggestion.name, author: author.trim() || suggestion.author, comment: comment.trim(), preset },
+        thumb,
+        sessionId(),
+      );
+      onDone(item);
+      close();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSending(null);
+    }
+  };
+
+  const ratio = aspect(preset);
+  return (
+    <form className="submit-card" onSubmit={submit}>
+      <div className="submit-preview" style={{ aspectRatio: String(ratio), width: ratio >= 1 ? 340 : 180 }}>
+        {preview ? <img src={preview} alt="Your poster" /> : <div className="tile-loading" />}
+      </div>
+      <div className="submit-fields">
+        <h2>Add your poster to the gallery</h2>
+        <label className="field">
+          Style name
+          <div className="with-button">
+            <input value={name} maxLength={60} placeholder={suggestion.name} onChange={(e) => setName(e.target.value)} />
+            <button type="button" title="Suggest a name" onClick={() => setName(suggestName())}>
+              🎲
+            </button>
+          </div>
+        </label>
+        <label className="field">
+          <span>
+          Your name <span className="optional">optional</span>
+        </span>
+          <input value={author} maxLength={40} placeholder={suggestion.author} onChange={(e) => setAuthor(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>
+            Comment <span className="optional">optional</span>
+          </span>
+          <textarea
+            value={comment}
+            maxLength={280}
+            rows={3}
+            placeholder="What makes this place special to you?"
+            onChange={(e) => setComment(e.target.value)}
+          />
+        </label>
+        {error && <div className="hint error">{error}</div>}
+        <div className="row">
+          <button type="button" onClick={close}>
+            Cancel
+          </button>
+          <button type="submit" className="primary" disabled={!!sending}>
+            {sending ?? "Add to Gallery"}
+          </button>
+        </div>
+        <div className="hint">Anyone visiting map-paper can see and download posters in the gallery.</div>
+      </div>
+    </form>
+  );
+}
+
+export function Gallery() {
+  const submitting = usePoster((s) => s.submitting);
+  const [items, setItems] = useState<GalleryItem[] | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [width, setWidth] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetchGallery(ctrl.signal).then(setItems, (e) => e.name !== "AbortError" && setError(String(e.message ?? e)));
+    // The totals are a nicety: if they fail, the footer just stays away.
+    fetch("/api/stats", { signal: ctrl.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Stats | null>) : null))
+      .then(setStats, () => undefined);
+    return () => ctrl.abort();
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    setWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+
+  const target = width < 600 ? 220 : 300;
+  const rows = useMemo(() => (items && width ? packRows(items, width, target) : []), [items, width, target]);
+
+  return (
+    <main className="gallery">
+      {submitting && (
+        <SubmitForm
+          onDone={(item) => {
+            setItems((xs) => [item, ...(xs ?? [])]);
+          }}
+        />
+      )}
+      <header className="gallery-head">
+        <h1>Gallery</h1>
+        <p className="hint">Posters made and shared.</p>
+      </header>
+      <div ref={listRef} className="gallery-rows">
+        {error && <div className="hint error">{error}</div>}
+        {!items && !error && <div className="hint">Loading the gallery…</div>}
+        {items && !items.length && <div className="hint">Nothing here yet. Be the first to add a poster.</div>}
+        {rows.map((row, i) => (
+          <div key={i} className="gallery-row" style={{ gap: GAP }}>
+            {row.map(({ item, w, h }) => (
+              <Tile key={item.id} item={item} w={w} h={h} />
+            ))}
+          </div>
+        ))}
+      </div>
+      {items && stats && <StatsFooter stats={stats} />}
+    </main>
+  );
+}
+
+
+/**
+ * A colophon under the gallery, like the back page of a printed atlas: a row of
+ * hand-lettered figures, then the most mapped city set large.
+ */
+function StatsFooter({ stats }: { stats: Stats }) {
+  const n = (v: number) => v.toLocaleString();
+  const figures: [number | null, string][] = [
+    [stats.exports, stats.exports === 1 ? "poster downloaded" : "posters downloaded"],
+    [stats.shared, "shared here"],
+    [stats.rolls, stats.rolls === 1 ? "dice roll" : "dice rolls"],
+    [stats.visits, "visits"],
+    [stats.countries, "countries"],
+  ];
+  return (
+    <footer className="gallery-stats">
+      <div className="gallery-stats-rule" aria-hidden="true" />
+      <p className="gallery-stats-kicker">So far</p>
+      <dl>
+        {figures
+          // A zero reads as an empty site rather than a fact worth stating.
+          .filter(([v]) => !!v)
+          .map(([value, label]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{n(value!)}</dd>
+            </div>
+          ))}
+      </dl>
+      {stats.city && (
+        <div className="gallery-city">
+          <span className="gallery-stats-kicker">Most mapped city</span>
+          <strong>{stats.city.name}</strong>
+          <span className="hint">
+            {stats.city.country ? `${stats.city.country} · ` : ""}chosen by {n(stats.city.times)} people · updated monthly
+          </span>
+        </div>
+      )}
+    </footer>
+  );
+}
