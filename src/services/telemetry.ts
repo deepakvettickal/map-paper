@@ -4,7 +4,7 @@
  * The browser never touches the database: the endpoint is a Cloudflare Pages
  * Function that holds the service credentials and writes to Firestore itself.
  * Nothing here identifies a person. There is no cookie, no fingerprint and no
- * third-party script; the session id lives in sessionStorage and dies with the tab.
+ * third-party script; the session id lives in memory and is gone on reload.
  */
 import type { Preset } from "../config/preset";
 
@@ -12,19 +12,10 @@ const ENDPOINT = "/api/event";
 
 export type EventName = "visit" | "export" | "randomise" | "preset_import" | "preset_export";
 
-function sessionId(): string {
-  try {
-    const key = "mp-session";
-    let id = sessionStorage.getItem(key);
-    if (!id) {
-      id = crypto.randomUUID();
-      sessionStorage.setItem(key, id);
-    }
-    return id;
-  } catch {
-    return "no-storage";
-  }
-}
+// Held in memory only, so analytics writes nothing to the visitor's device and
+// needs no consent banner under the ePrivacy rules (EU) or PECR (UK). A reload
+// starts a new session, which is fine for counting.
+const SESSION_ID = crypto.randomUUID();
 
 /** Referrer host only: enough to see where people arrive from, nothing more. */
 function referrerHost(): string | undefined {
@@ -42,7 +33,7 @@ async function send(name: EventName, data: Record<string, unknown>) {
   if (import.meta.env.DEV) return;
   const body = JSON.stringify({
     name,
-    session: sessionId(),
+    session: SESSION_ID,
     at: new Date().toISOString(),
     viewport: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio },
     ...data,
