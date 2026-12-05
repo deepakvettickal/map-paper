@@ -113,15 +113,15 @@ button.locate:disabled { opacity: 0.6; cursor: progress; }
 .poster {
   position: relative;
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.12),
-    0 10px 24px rgba(0, 0, 0, 0.16),
-    0 30px 70px rgba(0, 0, 0, 0.22);
+    0 2px 5px rgba(0, 0, 0, 0.18),
+    0 12px 30px rgba(0, 0, 0, 0.26),
+    0 36px 90px rgba(0, 0, 0, 0.36);
 }
 :root[data-theme="dark"] .poster, :root[data-theme="amoled"] .poster {
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 12px 28px rgba(0, 0, 0, 0.5),
-    0 34px 80px rgba(0, 0, 0, 0.65);
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    0 14px 34px rgba(0, 0, 0, 0.62),
+    0 40px 100px rgba(0, 0, 0, 0.8);
 }
 .poster-map, .poster-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .poster-overlay { pointer-events: none; }
@@ -137,12 +137,14 @@ button.locate:disabled { opacity: 0.6; cursor: progress; }
 
 .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .brand h1 { margin: 0; }
-button.icon {
+.brand-actions { display: flex; gap: 6px; }
+a.icon { box-sizing: border-box; text-decoration: none; background: var(--raise); border: 1px solid var(--line); }
+button.icon, a.icon {
   width: 28px; height: 28px; padding: 0; border-radius: 50%;
   display: grid; place-items: center; color: var(--muted); flex-shrink: 0;
 }
-button.icon:hover { color: var(--text); border-color: var(--muted); }
-button.icon svg { width: 15px; height: 15px; }
+button.icon:hover, a.icon:hover { color: var(--text); border-color: var(--muted); }
+button.icon svg, a.icon svg { width: 15px; height: 15px; }
 
 .row { display: flex; gap: 6px; }
 .row > * { flex: 1; }
@@ -263,27 +265,32 @@ button.surprise:hover:not(:disabled)::before, button.primary:hover:not(:disabled
 .privacy { margin: 14px 0 0; line-height: 1.5; }
 
 /*
- * Download: a dark fill lit by two blurred glows, violet and rose, after a Uiverse.io
- * button by Javierrocadev. On hover the glows drift and a fuchsia bloom rises.
+ * Download: violet, fuchsia and rose glows over a dark fill, after a Uiverse.io button
+ * by Javierrocadev. On hover they roll like a sea, on the same 7.5 s loop as Surprise me:
+ * the colours drift sideways while the layer swells up and down.
  */
 button.primary { color: #fafafa; font-weight: 700; border-color: rgba(255, 255, 255, 0.14); }
 button.primary::before {
-  inset: 0; filter: none; animation: none;
+  inset: -40% -10%;
   background:
-    radial-gradient(circle at 88% 30%, #8b5cf6 0 14px, transparent 34px),
-    radial-gradient(circle at 80% 80%, #fda4af 0 14px, transparent 38px),
+    radial-gradient(ellipse 18% 55% at 20% 60%, #8b5cf6, transparent),
+    radial-gradient(ellipse 16% 50% at 45% 35%, #fda4af, transparent),
+    radial-gradient(ellipse 20% 60% at 70% 65%, #a21caf, transparent),
+    radial-gradient(ellipse 16% 50% at 95% 40%, #8b5cf6, transparent),
     #262626;
-  background-size: 100% 100%;
-  transition: background-position 0.5s ease, box-shadow 0.5s ease;
-  background-position: 0 0, 0 0, 0 0;
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  filter: blur(8px) saturate(1.2);
+  animation: shimmer 20s linear infinite paused, swell 8s ease-in-out infinite paused;
 }
+@keyframes swell {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-8%) scaleY(1.12); }
+}
+button.primary:hover:not(:disabled)::before { animation-play-state: running, running; }
 /* No frosted layer here: the glass would grey out the glows. */
 button.primary::after { display: none; }
-button.primary:hover:not(:disabled) { color: #fecdd3; border-color: #fda4af; }
-button.primary:hover:not(:disabled)::before {
-  background-position: -40px 18px, 40px 0, 0 0;
-  box-shadow: inset -30px -24px 34px -6px #a21caf;
-}
+button.primary:hover:not(:disabled) { color: #fff1f2; border-color: #fda4af; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
 button.primary:disabled { opacity: 0.7; }
 
 /* Sliders: a thin rounded track filled with the accent up to a soft white thumb. */
@@ -383,3 +390,6 @@ html.phone .sidebar.hint-bounce:not(.open) { animation: sheet-bounce 0.9s ease 1
 /* Highlight labels can be dragged around the poster. */
 .poster.over-label .maplibregl-canvas { cursor: grab !important; }
 .poster.dragging-label, .poster.dragging-label .maplibregl-canvas { cursor: grabbing !important; }
+@media (prefers-reduced-motion: reduce) {
+  button.primary::before { animation: none; }
+}

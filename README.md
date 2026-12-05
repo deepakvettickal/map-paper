@@ -2,6 +2,8 @@
 
 **Try it live: [map-paper.pages.dev](https://map-paper.pages.dev)**
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/deepakvettickal)
+
 Make a poster or a wallpaper out of any place on Earth. There are 41 styles to pick from. Some copy old
 cartography, some borrow from map apps, and the rest are made up. Everything renders live in the browser and
 exports big enough to print.
@@ -117,10 +119,11 @@ src/
   config/      style + poster types, paper and wallpaper sizes
   styles/      one JSON file per style
   engine/      style builder, pattern generator, effects shader, PNG export
-  poster/      the poster component and its frame/text overlay
-  ui/          sidebar controls
-  services/    place search (Nominatim)
-scripts/       snapshot, contact-sheet and gallery tooling
+  poster/      the poster component, its frame/text overlay and highlight labels
+  ui/          sidebar controls and the highlight editor
+  services/    place search (Nominatim) and anonymous telemetry
+functions/     Cloudflare Pages Functions: /api/event writes telemetry to Firestore
+scripts/       snapshot, contact-sheet and README gallery tooling
 ```
 
 ### Working on styles
@@ -133,15 +136,6 @@ node scripts/gallery.mjs [ids…]             # rebuild the README gallery
 
 [CLAUDE.md](CLAUDE.md) has the architecture notes and what is planned next, including 3D terrain and
 buildings, and map ornaments like compass roses and cartouches.
-
-## TODOs
-
-- [ ] Add more styles
-- [ ] Publish and serve the tool, for access without cloning the repo
-- [ ] Let people send in a palette they made with **Surprise me**, so good ones can become styles
-- [ ] Build a gallery of posters people have made, replayed live from their saved configs
-
-Bigger plans such as 3D terrain, map ornaments and SVG or PDF export are listed in [CLAUDE.md](CLAUDE.md).
 
 ## Run it locally
 
@@ -161,6 +155,7 @@ Then:
 
 1. **Search for a place** in the sidebar. You can also drag and scroll the poster to frame it yourself.
 2. **Pick a style**, then change any of the colours, fonts, border and text if you want to.
+   **Highlight** marks places on the poster with a colour and a label.
 3. **Choose a size.** A4, A3, square, phone, or 4K desktop. Paper sizes also have a DPI setting.
 4. **Hit Download PNG** and the file goes to your downloads folder.
 
