@@ -5,6 +5,13 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.8.1] - 2026-12-05
+
+### Fixed
+
+- On phones, the dark theme's gradient stopped above the bottom panel, leaving flat grey at the sides. It now
+  fills the whole screen.
+
 ## [0.8.0] - 2026-12-05
 
 ### Changed

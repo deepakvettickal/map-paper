@@ -509,12 +509,14 @@ html.phone .poster-wrap { padding-top: 44px; }
    readable. Registered as colours so a style change fades rather than jumps. */
 @property --style-top { syntax: "<color>"; inherits: true; initial-value: #2e3032; }
 @property --style-bottom { syntax: "<color>"; inherits: true; initial-value: #2e3032; }
-:root[data-theme="dark"] :is(.poster-wrap, .gallery) {
+/* On the page itself, so it also fills the edges around the phone's bottom sheet. */
+:root[data-theme="dark"] {
   background: linear-gradient(to bottom,
     color-mix(in oklab, var(--style-top) 18%, black),
-    color-mix(in oklab, var(--style-bottom) 50%, black));
+    color-mix(in oklab, var(--style-bottom) 50%, black)) fixed;
   transition: --style-top 1.5s ease, --style-bottom 1.5s ease;
 }
+:root[data-theme="dark"] :is(body, .poster-wrap, .gallery) { background: transparent; }
 /* The tabs' haze is the flat --bg grey, which shows as a blob on the gradient. */
 :root[data-theme="dark"] .app-tabs::before { display: none; }
 /* A lighter shadow than the other dark themes: the moving colours already lift the poster. */
