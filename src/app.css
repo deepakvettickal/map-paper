@@ -262,8 +262,29 @@ button.surprise:hover:not(:disabled)::before, button.primary:hover:not(:disabled
 
 .privacy { margin: 14px 0 0; line-height: 1.5; }
 
-/* Download keeps the glass but sits on the plain accent colour; only Surprise me shimmers. */
-button.primary::before { background: var(--accent); animation: none; filter: none; inset: 0; }
+/*
+ * Download: a dark fill lit by two blurred glows, violet and rose, after a Uiverse.io
+ * button by Javierrocadev. On hover the glows drift and a fuchsia bloom rises.
+ */
+button.primary { color: #fafafa; font-weight: 700; border-color: rgba(255, 255, 255, 0.14); }
+button.primary::before {
+  inset: 0; filter: none; animation: none;
+  background:
+    radial-gradient(circle at 88% 30%, #8b5cf6 0 14px, transparent 34px),
+    radial-gradient(circle at 80% 80%, #fda4af 0 14px, transparent 38px),
+    #262626;
+  background-size: 100% 100%;
+  transition: background-position 0.5s ease, box-shadow 0.5s ease;
+  background-position: 0 0, 0 0, 0 0;
+}
+/* No frosted layer here: the glass would grey out the glows. */
+button.primary::after { display: none; }
+button.primary:hover:not(:disabled) { color: #fecdd3; border-color: #fda4af; }
+button.primary:hover:not(:disabled)::before {
+  background-position: -40px 18px, 40px 0, 0 0;
+  box-shadow: inset -30px -24px 34px -6px #a21caf;
+}
+button.primary:disabled { opacity: 0.7; }
 
 /* Sliders: a thin rounded track filled with the accent up to a soft white thumb. */
 .range input[type="range"] {
@@ -349,3 +370,16 @@ html.phone .sidebar.hint-bounce:not(.open) { animation: sheet-bounce 0.9s ease 1
 @media (orientation: landscape) {
   html.phone .sidebar { max-width: 560px; margin: 0 auto; }
 }
+
+/* --- Highlight section ------------------------------------------------------ */
+.row button.active { border-color: var(--accent); color: var(--accent); background: color-mix(in oklab, var(--accent) 8%, var(--raise)); }
+.tool-hint { border-left: 2px solid var(--accent); padding-left: 6px; color: var(--text); }
+.hl-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--raise); }
+.hl-head { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.hl-head strong { flex: 1; }
+.hl-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+.row .field { flex: 1; min-width: 0; }
+
+/* Highlight labels can be dragged around the poster. */
+.poster.over-label .maplibregl-canvas { cursor: grab !important; }
+.poster.dragging-label, .poster.dragging-label .maplibregl-canvas { cursor: grabbing !important; }

@@ -8,50 +8,23 @@ exports big enough to print.
 
 ![map-paper showing Asakusa, Tokyo, in the Ukiyo-e style, with the sidebar of controls](docs/app-screenshot.jpg)
 
-## Run it locally
+## Highlight a place
 
-You need [Node.js](https://nodejs.org) 18 or newer, and a browser that supports WebGL. Chrome, Edge, Firefox
-and Safari all work. There is nothing to sign up for and no API key to get.
+Mark the places that matter on a poster: your flat, the park you run in, the street you grew up on.
 
-```bash
-git clone https://github.com/deepakvettickal/map-paper.git
-cd map-paper
-npm install
-npm run dev
-```
+![Hyde Park in the Linocut style, with the park and its lakes highlighted and labelled](docs/highlight-example.jpg)
 
-Open **http://localhost:5173**. It takes a moment on first load while the map tiles come down.
+Open the **Highlight** section in the sidebar and pick one of two tools:
 
-Then:
+- **Select Objects.** Click anything on the map, such as a building, park, lake, road or river. Every object
+  you click joins one highlight, so a park and its lakes can share a colour and a label. Click an object again
+  to take it out, and press the button again to finish. Turn it back on to start another group.
+- **Draw a shape.** Click to place corners, then double-click or press Finish to close the shape.
 
-1. **Search for a place** in the sidebar. You can also drag and scroll the poster to frame it yourself.
-2. **Pick a style**, then change any of the colours, fonts, border and text if you want to.
-3. **Choose a size.** A4, A3, square, phone, or 4K desktop. Paper sizes also have a DPI setting.
-4. **Hit Download PNG** and the file goes to your downloads folder.
-
-**Save config** writes the whole poster to a JSON file: the style, every colour, the place, the text and the
-output size. **Load config** puts it all back. Handy for keeping a look you like, or sending one to someone
-else.
-
-In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The button in the corner cycles the interface between light, dark and AMOLED black. Click a
-section title to fold it away.
-
-On a phone the poster fills the screen and the controls slide up from the bottom. Export starts on Phone
-wallpaper, and switches to Desktop 1080p when you turn the phone sideways.
-
-You can link straight to a style and a place: `?style=nolli&lat=51.5&lng=-0.12&zoom=14&size=desktop`.
-
-Other commands:
-
-```bash
-npm run build       # typecheck and build to dist/
-npm run preview     # serve the production build
-npm run typecheck   # types only
-```
-
-**If something looks wrong.** A blank map usually means the browser window was behind another one. Browsers
-stop drawing WebGL in the background, so bring the window to the front and it will come back. If an export
-fails with a size error, drop the DPI. Very large canvases go past what some graphics cards allow.
+Each highlight has its own colour, opacity, label, font and size. The label is **Freeform**, which stands
+alone, or a **Callout**, which keeps a line back to the shape. Drag the label anywhere on the poster; a
+callout's line follows it. Looks include plain text, a filled badge, a speech bubble, outlined text and text
+with a shadow. Highlights are saved with **Save config** and come out exactly the same in the exported PNG.
 
 ## The styles
 
@@ -156,7 +129,6 @@ scripts/       snapshot, contact-sheet and gallery tooling
 node scripts/snap.mjs out/ nolli pencil     # screenshot styles with the local Chrome
 node scripts/contact-sheet.mjs out/         # lay them out side by side
 node scripts/gallery.mjs [ids…]             # rebuild the README gallery
-node scripts/hero.mjs [a] [b] [lat] [lng] [zoom]   # rebuild the split hero image
 ```
 
 [CLAUDE.md](CLAUDE.md) has the architecture notes and what is planned next, including 3D terrain and
@@ -170,6 +142,51 @@ buildings, and map ornaments like compass roses and cartouches.
 - [ ] Build a gallery of posters people have made, replayed live from their saved configs
 
 Bigger plans such as 3D terrain, map ornaments and SVG or PDF export are listed in [CLAUDE.md](CLAUDE.md).
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org) 18 or newer, and a browser that supports WebGL. Chrome, Edge, Firefox
+and Safari all work. There is nothing to sign up for and no API key to get.
+
+```bash
+git clone https://github.com/deepakvettickal/map-paper.git
+cd map-paper
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173**. It takes a moment on first load while the map tiles come down.
+
+Then:
+
+1. **Search for a place** in the sidebar. You can also drag and scroll the poster to frame it yourself.
+2. **Pick a style**, then change any of the colours, fonts, border and text if you want to.
+3. **Choose a size.** A4, A3, square, phone, or 4K desktop. Paper sizes also have a DPI setting.
+4. **Hit Download PNG** and the file goes to your downloads folder.
+
+**Save config** writes the whole poster to a JSON file: the style, every colour, the place, the text and the
+output size. **Load config** puts it all back. Handy for keeping a look you like, or sending one to someone
+else.
+
+In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The button in the corner cycles the interface between light, dark and AMOLED black. Click a
+section title to fold it away.
+
+On a phone the poster fills the screen and the controls slide up from the bottom. Export starts on Phone
+wallpaper, and switches to Desktop 1080p when you turn the phone sideways.
+
+You can link straight to a style and a place: `?style=nolli&lat=51.5&lng=-0.12&zoom=14&size=desktop`.
+
+Other commands:
+
+```bash
+npm run build       # typecheck and build to dist/
+npm run preview     # serve the production build
+npm run typecheck   # types only
+```
+
+**If something looks wrong.** A blank map usually means the browser window was behind another one. Browsers
+stop drawing WebGL in the background, so bring the window to the front and it will come back. If an export
+fails with a size error, drop the DPI. Very large canvases go past what some graphics cards allow.
 
 ## Hosting and privacy
 

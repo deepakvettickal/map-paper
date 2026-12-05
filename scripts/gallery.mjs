@@ -1,7 +1,6 @@
 // Builds the README gallery: one JPEG per style at 1920x1080.
-// The hero image is built separately by scripts/hero.mjs.
 // Usage: node scripts/gallery.mjs [styleId…]   (dev server must be running)
-// With no ids it rebuilds every image and the hero.
+// With no ids it rebuilds every image.
 import { mkdirSync, readdirSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 import { STYLE_IDS } from "./style-ids.mjs";

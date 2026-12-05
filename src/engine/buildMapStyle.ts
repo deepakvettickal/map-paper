@@ -4,6 +4,7 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 import type { LabelSpec, PatternSpec, RoadClass, StyleSpec } from "../config/types";
+import type { Highlight } from "../config/highlight";
 import { makePattern, parsePatternId, patternId } from "./patterns";
 
 // OpenFreeMap serves OpenMapTiles-schema vector tiles for the whole planet, no API key.
@@ -169,7 +170,111 @@ function labelLayers(spec: StyleSpec): LayerSpecification[] {
   ];
 }
 
-export function buildMapStyle(spec: StyleSpec, opts: { labels?: boolean } = {}): StyleSpecification {
+export interface MapStyleOptions {
+  labels?: boolean;
+  highlights?: Highlight[];
+  /** A shape being drawn: shown as dots and a dashed line, never exported. */
+  draft?: [number, number][];
+}
+
+/**
+ * Highlight fills and outlines. Kept as GeoJSON sources so MapLibre's style diff only
+ * swaps the data when a highlight changes, instead of rebuilding the map.
+ */
+function highlightLayers(spec: StyleSpec, opts: MapStyleOptions) {
+  const sources: StyleSpecification["sources"] = {};
+  const layers: LayerSpecification[] = [];
+  const hl = opts.highlights ?? [];
+  if (hl.length) {
+    sources.highlights = {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: hl.flatMap((h) =>
+          h.shapes.map((sh) => ({
+            type: "Feature" as const,
+            properties: { color: h.color, opacity: h.opacity },
+            geometry:
+              sh.kind === "area"
+                ? { type: "Polygon" as const, coordinates: [[...sh.points, sh.points[0]]] }
+                : { type: "LineString" as const, coordinates: sh.points },
+          })),
+        ),
+      },
+    };
+    const isArea: ExpressionSpecification = ["==", ["geometry-type"], "Polygon"];
+    layers.push(
+      {
+        id: "highlight-fill",
+        type: "fill",
+        source: "highlights",
+        filter: isArea,
+        paint: { "fill-color": ["get", "color"], "fill-opacity": ["get", "opacity"] },
+      },
+      {
+        id: "highlight-line",
+        type: "line",
+        source: "highlights",
+        filter: isArea,
+        layout: { "line-join": "round" },
+        paint: { "line-color": ["get", "color"], "line-width": 2 },
+      },
+      {
+        // A highlighted road, river or railway: a broad translucent band over it,
+        // never fainter than half strength so a thin street still reads.
+        id: "highlight-path",
+        type: "line",
+        source: "highlights",
+        filter: ["==", ["geometry-type"], "LineString"],
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": ["get", "color"],
+          "line-opacity": ["max", ["get", "opacity"], 0.5],
+          "line-width": ["interpolate", ["exponential", 2], ["zoom"], 12, 3, 16, 12, 20, 120],
+        },
+      },
+    );
+  }
+  const d = opts.draft ?? [];
+  if (d.length) {
+    sources.draft = {
+      type: "geojson",
+      data: {
+        type: "FeatureCollection",
+        features: [
+          ...(d.length > 1
+            ? [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: d } }]
+            : []),
+          ...d.map((p) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: p } })),
+        ],
+      },
+    };
+    layers.push(
+      {
+        id: "draft-line",
+        type: "line",
+        source: "draft",
+        filter: ["==", ["geometry-type"], "LineString"],
+        paint: { "line-color": spec.colors.text, "line-width": 2, "line-dasharray": [2, 1.5] },
+      },
+      {
+        id: "draft-points",
+        type: "circle",
+        source: "draft",
+        filter: ["==", ["geometry-type"], "Point"],
+        paint: {
+          "circle-radius": 5,
+          "circle-color": spec.colors.land,
+          "circle-stroke-color": spec.colors.text,
+          "circle-stroke-width": 2,
+        },
+      },
+    );
+  }
+  return { sources, layers };
+}
+
+export function buildMapStyle(spec: StyleSpec, opts: MapStyleOptions = {}): StyleSpecification {
   const c = spec.colors;
   // Optional element colours fall back to a subtle tint of the style's own palette.
   const landuseColor = c.landuse ?? mix(c.land, c.outline, 0.07);
@@ -407,12 +512,14 @@ export function buildMapStyle(spec: StyleSpec, opts: { labels?: boolean } = {}):
     },
   ];
 
+  const extra = highlightLayers(spec, opts);
+  layers.push(...extra.layers);
   if (opts.labels) layers.push(...labelLayers(spec));
 
   return {
     version: 8,
     glyphs: GLYPHS_URL,
-    sources: { [SRC]: { type: "vector", url: TILES_URL } },
+    sources: { [SRC]: { type: "vector", url: TILES_URL }, ...extra.sources },
     layers,
   };
 }
