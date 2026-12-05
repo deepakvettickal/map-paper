@@ -526,3 +526,6 @@ html.phone .poster-wrap { padding-top: 44px; }
     0 14px 34px rgba(0, 0, 0, 0.043),
     0 40px 100px rgba(0, 0, 0, 0.056);
 }
+
+/* The sidebar's GitHub and theme buttons, in the same top-right spot on the gallery page. */
+.gallery-actions { position: fixed; top: 16px; right: 24px; z-index: 30; }
