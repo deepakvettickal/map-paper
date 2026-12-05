@@ -1,9 +1,9 @@
 :root {
   /* Dark: warm charcoal rather than pure black, so the posters stay the brightest thing. */
-  --bg: #17191b;
-  --panel: #202326;
-  --raise: #272b2f;
-  --line: #33383d;
+  --bg: #2e3032;
+  --panel: #36393c;
+  --raise: #3d4044;
+  --line: #474c50;
   --text: #ecebe6;
   --muted: #9b9a94;
   --accent: #ff6b5e;
@@ -447,7 +447,7 @@ html.phone .sidebar.hint-bounce:not(.open) { animation: sheet-bounce 0.9s ease 1
 @keyframes tile-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
 .tile-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .tile-title strong { font-size: 14px; }
-.tile-dl { width: auto; padding: 4px 10px; font-size: 11px; border-radius: 999px; flex-shrink: 0; }
+.tile-dl { display: inline-flex; align-items: center; gap: 5px; width: auto; padding: 4px 10px; font-size: 11px; border-radius: 999px; flex-shrink: 0; }
 .tile-meta { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .tile-comment { margin: 2px 0 0; font-size: 12px; line-height: 1.5; font-style: italic; }
 
@@ -482,7 +482,8 @@ html.phone .poster-wrap { padding-top: 44px; }
 .tile { min-width: 0; }
 .tile-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tile-meta, .tile-comment { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.tile.compact .tile-dl { padding: 2px 8px; font-size: 13px; }
+.tile.compact .tile-dl { padding: 4px 7px; }
+.tile-dl svg { width: 12px; height: 12px; flex-shrink: 0; }
 
 /* The footer totals: hand-lettered figures over small labels. */
 .gallery-stats { margin: 72px auto 16px; text-align: center; }
@@ -502,3 +503,24 @@ html.phone .poster-wrap { padding-top: 44px; }
 /* Title takes the room; Edit and Download sit together on the right. */
 .tile-title strong { flex: 1; }
 .tile-title { gap: 6px; }
+
+/* Dark theme: a top-to-bottom fade from the style's water, nearly black, down to its land
+   colour dimmed to a mid tone, so the backdrop follows the poster and light text stays
+   readable. Registered as colours so a style change fades rather than jumps. */
+@property --style-top { syntax: "<color>"; inherits: true; initial-value: #2e3032; }
+@property --style-bottom { syntax: "<color>"; inherits: true; initial-value: #2e3032; }
+:root[data-theme="dark"] :is(.poster-wrap, .gallery) {
+  background: linear-gradient(to bottom,
+    color-mix(in oklab, var(--style-top) 18%, black),
+    color-mix(in oklab, var(--style-bottom) 50%, black));
+  transition: --style-top 1.5s ease, --style-bottom 1.5s ease;
+}
+/* The tabs' haze is the flat --bg grey, which shows as a blob on the gradient. */
+:root[data-theme="dark"] .app-tabs::before { display: none; }
+/* A lighter shadow than the other dark themes: the moving colours already lift the poster. */
+:root[data-theme="dark"] .poster {
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.035),
+    0 14px 34px rgba(0, 0, 0, 0.043),
+    0 40px 100px rgba(0, 0, 0, 0.056);
+}

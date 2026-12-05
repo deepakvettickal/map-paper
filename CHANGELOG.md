@@ -5,6 +5,14 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.8.0] - 2026-12-05
+
+### Changed
+
+- The dark interface theme is lighter and sets the poster on a gradient of the current style's water and
+  land colours, which fades to the new colours when you change style. Its poster shadow is much softer.
+- Edit and Download on gallery posters use a matching pair of line icons.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added
