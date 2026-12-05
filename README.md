@@ -6,7 +6,7 @@ Make a poster or a wallpaper out of any place on Earth. There are 41 styles to p
 cartography, some borrow from map apps, and the rest are made up. Everything renders live in the browser and
 exports big enough to print.
 
-![Venice, half in the Pencil style and half in Stained Glass](docs/hero.jpg)
+![map-paper showing Asakusa, Tokyo, in the Ukiyo-e style, with the sidebar of controls](docs/app-screenshot.jpg)
 
 ## Run it locally
 
@@ -35,6 +35,9 @@ else.
 
 In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The button in the corner cycles the interface between light, dark and AMOLED black. Click a
 section title to fold it away.
+
+On a phone the poster fills the screen and the controls slide up from the bottom. Export starts on Phone
+wallpaper, and switches to Desktop 1080p when you turn the phone sideways.
 
 You can link straight to a style and a place: `?style=nolli&lat=51.5&lng=-0.12&zoom=14&size=desktop`.
 

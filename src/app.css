@@ -295,3 +295,57 @@ button.primary::before { background: var(--accent); animation: none; filter: non
 }
 .range input[type="range"]:focus { outline: none; }
 .range input[type="range"]:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------------------------------------------------------------------------
+   Phone layout (html.phone, set from config/device.ts): the poster fills the
+   screen and the controls live in a bottom sheet that peeks out as a bar.
+   --------------------------------------------------------------------------- */
+html.phone { --peek: calc(64px + env(safe-area-inset-bottom)); }
+html.phone, html.phone body, html.phone #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.phone .app { display: block; height: 100dvh; min-height: 0; }
+html.phone .poster-wrap {
+  position: fixed; inset: 0 0 var(--peek) 0;
+  height: auto; min-height: 0; padding: 0; border: none; z-index: 1;
+}
+html.phone .sidebar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  width: 100%; height: calc(100dvh - 12px);
+  padding: 0 16px calc(28px + env(safe-area-inset-bottom));
+  overflow-y: hidden; border: none; border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+  transform: translateY(calc(100% - var(--peek)));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.phone .sidebar.open { transform: translateY(0); overflow-y: auto; }
+html.phone .sidebar.dragging { transition: none; }
+
+/* The header is the handle: sticky so it stays grabbable while the sheet scrolls. */
+html.phone .brand {
+  position: sticky; top: 0; z-index: 2;
+  margin: 0 -16px 0; padding: 18px 16px 12px;
+  background: var(--panel); border-radius: 18px 18px 0 0;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+html.phone .brand h1 { font-size: 22px; }
+.sheet-grip {
+  position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+  width: 38px; height: 5px; border-radius: 999px; background: var(--line);
+}
+
+/* Two small hops after load so people notice there is something to pull up. */
+html.phone .sidebar.hint-bounce:not(.open) { animation: sheet-bounce 0.9s ease 1s 2; }
+@keyframes sheet-bounce {
+  0%, 100% { transform: translateY(calc(100% - var(--peek))); }
+  35% { transform: translateY(calc(100% - var(--peek) - 26px)); }
+  60% { transform: translateY(calc(100% - var(--peek) - 4px)); }
+  75% { transform: translateY(calc(100% - var(--peek) - 10px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.phone .sidebar.hint-bounce { animation: none; }
+}
+
+/* Landscape phones: a centred sheet, so controls are not stretched edge to edge. */
+@media (orientation: landscape) {
+  html.phone .sidebar { max-width: 560px; margin: 0 auto; }
+}
