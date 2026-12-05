@@ -33,8 +33,8 @@ Then:
 output size. **Load config** puts it all back. Handy for keeping a look you like, or sending one to someone
 else.
 
-In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The three squares in the
-corner switch the interface between light, dark and AMOLED black.
+In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh palette for you. The button in the corner cycles the interface between light, dark and AMOLED black. Click a
+section title to fold it away.
 
 You can link straight to a style and a place: `?style=nolli&lat=51.5&lng=-0.12&zoom=14&size=desktop`.
 
@@ -172,9 +172,9 @@ Bigger plans such as 3D terrain, map ornaments and SVG or PDF export are listed 
 
 The site is a static build plus one serverless function on Cloudflare Pages; see [DEPLOY.md](DEPLOY.md).
 
-Usage is counted anonymously: visits, exports, randomisations and config saves. There are no cookies, no
-fingerprinting and no third-party analytics, and the session id lives in `sessionStorage`, so it is gone when
-the tab closes. Downloads also record the poster config, which is what the planned gallery will replay.
+Usage is counted anonymously: visits, exports, randomisations and config saves. There are no cookies, no fingerprinting and no third-party analytics. The session id lives only in memory, so
+nothing is written to the visitor's device for analytics and no consent banner is needed. The only things kept
+in `localStorage` are the interface theme and when the map hint was last shown. Downloads also record the poster config, which is what the planned gallery will replay.
 
 The browser never touches the database. Events go to this site's own `/api/event`, which holds the
 credentials and writes to Firestore; [`firestore.rules`](firestore.rules) denies every client read and write.

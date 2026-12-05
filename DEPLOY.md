@@ -54,8 +54,8 @@ Redeploy, open the site, and a `visit` document should appear in the `events` co
 
 ## What gets recorded
 
-Anonymous counts only. No cookies, no fingerprinting, no third-party scripts, and the session id lives in
-`sessionStorage`, so it disappears when the tab closes.
+Anonymous counts only. No cookies, no fingerprinting, no third-party scripts, and the session id lives only in
+memory, so a reload starts a new one and nothing is written to the device for analytics.
 
 | Event | Recorded with it |
 |---|---|

@@ -4,7 +4,8 @@ import { hasEffects, scaleEffects } from "./engine/effects";
 import { DEFAULT_SIZE_ID, SIZES } from "./config/sizes";
 import { BORDERS, type BorderType } from "./poster/borders";
 import { PLACES } from "./config/places";
-import type { Preset } from "./config/preset";
+import { parsePreset, type Preset } from "./config/preset";
+import defaultPresetJson from "./config/default-preset.json";
 import { shiftColor } from "./engine/color";
 import { DEFAULT_STYLE_ID, STYLES } from "./styles";
 
@@ -83,6 +84,12 @@ interface PosterStore {
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 const params = new URLSearchParams(location.search);
+// A plain visit opens on the bundled preset; any of these URL params asks for a
+// specific style or view instead, so existing links keep working.
+const URL_KEYS = ["style", "lat", "lng", "zoom", "bearing", "border", "size"];
+const DEFAULT_PRESET: Preset | null = URL_KEYS.some((k) => params.has(k))
+  ? null
+  : parsePreset(JSON.stringify(defaultPresetJson));
 const startSpec =
   STYLES.find((s) => s.id === params.get("style")) ??
   STYLES.find((s) => s.id === DEFAULT_STYLE_ID) ??
@@ -92,6 +99,43 @@ const num = (k: string, fallback: number) => {
   const v = Number(params.get(k));
   return Number.isFinite(v) && params.has(k) ? v : fallback;
 };
+
+/**
+ * The store fields a preset sets, shared by Load config and the bundled default.
+ * The default stays unpinned, so the first style pick still moves to that style's place.
+ */
+function presetState(p: Preset, fallback?: { sizeId: string; dpi: number }) {
+  return {
+    spec: clone(p.spec),
+    view: {
+      center: [...p.view.center] as [number, number],
+      zoom: p.view.zoom,
+      bearing: p.view.bearing ?? 0,
+    },
+    title: p.text.title,
+    subtitle: p.text.subtitle,
+    showText: p.text.show,
+    textScale: p.text.scale,
+    showCoords: p.text.coords,
+    showLabels: p.map?.labels ?? false,
+    border: p.border?.type ?? null,
+    borderScale: p.border?.scale ?? 1,
+    fxOn: p.effects?.on ?? true,
+    fxAmount: p.effects?.amount ?? 0.5,
+    sizeId: SIZES.find((z) => z.id === p.output?.sizeId)?.id ?? fallback?.sizeId ?? DEFAULT_SIZE_ID,
+    dpi: p.output?.dpi ?? fallback?.dpi ?? 300,
+    drift: null,
+  };
+}
+
+function storedTheme(): UiTheme {
+  try {
+    const t = localStorage.getItem("ui-theme");
+    return (UI_THEMES as readonly string[]).includes(t ?? "") ? (t as UiTheme) : "light";
+  } catch {
+    return "light";
+  }
+}
 
 export const usePoster = create<PosterStore>((set) => ({
   // `?lat=&lng=&zoom=` opens a specific view (handy for comparing styles).
@@ -112,7 +156,7 @@ export const usePoster = create<PosterStore>((set) => ({
     : null,
   borderScale: 1,
   drift: null,
-  uiTheme: (localStorage.getItem("ui-theme") as UiTheme | null) ?? "dark",
+  uiTheme: storedTheme(),
   showText: true,
   textScale: 0.6,
   fxOn: true,
@@ -160,33 +204,18 @@ export const usePoster = create<PosterStore>((set) => ({
   setRoadColor: (cls, value) =>
     set((s) => ({ spec: { ...s.spec, roadColors: { ...s.spec.roadColors, [cls]: value } } })),
   set: (patch) => {
-    if (patch.uiTheme) localStorage.setItem("ui-theme", patch.uiTheme);
+    if (patch.uiTheme) {
+      try {
+        localStorage.setItem("ui-theme", patch.uiTheme);
+      } catch {
+        // Private windows can refuse storage; the theme still applies for this visit.
+      }
+    }
     set(patch);
   },
   applyPreset: (p) =>
-    set((s) => ({
-      spec: clone(p.spec),
-      view: {
-        center: [...p.view.center] as [number, number],
-        zoom: p.view.zoom,
-        bearing: p.view.bearing ?? 0,
-      },
-      jumpToken: s.jumpToken + 1,
-      title: p.text.title,
-      subtitle: p.text.subtitle,
-      showText: p.text.show,
-      textScale: p.text.scale,
-      showCoords: p.text.coords,
-      showLabels: p.map?.labels ?? false,
-      border: p.border?.type ?? null,
-      borderScale: p.border?.scale ?? 1,
-      fxOn: p.effects?.on ?? true,
-      fxAmount: p.effects?.amount ?? 0.5,
-      sizeId: p.output?.sizeId ?? s.sizeId,
-      dpi: p.output?.dpi ?? s.dpi,
-      drift: null,
-      locationPinned: true,
-    })),
+    set((s) => ({ ...presetState(p, s), jumpToken: s.jumpToken + 1, locationPinned: true })),
+  ...(DEFAULT_PRESET ? presetState(DEFAULT_PRESET) : {}),
   randomise: () =>
     set((s) => {
       const pick = <T,>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)];

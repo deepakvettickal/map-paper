@@ -7,6 +7,33 @@ import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { EffectsRenderer } from "../engine/effects";
 import { SIZES } from "../config/sizes";
 
+const HINT_KEY = "mp-map-hint";
+// Long enough not to nag, short enough that a returning visitor is reminded.
+const HINT_EVERY_MS = 30 * 24 * 60 * 60 * 1000;
+const HINT_VISIBLE_MS = 9000;
+
+let hintDue: boolean | null = null;
+
+/**
+ * True when the explore hint is due, recording that it was shown. Cached per page
+ * load because StrictMode runs effects twice in development. Storage failures skip it.
+ */
+function claimHint(): boolean {
+  hintDue ??= readHint();
+  return hintDue;
+}
+
+function readHint(): boolean {
+  try {
+    const last = Number(localStorage.getItem(HINT_KEY) ?? 0);
+    if (Date.now() - last < HINT_EVERY_MS) return false;
+    localStorage.setItem(HINT_KEY, String(Date.now()));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** CSS size of the on-screen poster, read by the exporter to reproduce the framing. */
 export const previewSize = { width: 0, height: 0 };
 
@@ -18,6 +45,14 @@ export function Poster() {
   const fxRef = useRef<EffectsRenderer | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
+  const [hint, setHint] = useState(false);
+
+  useEffect(() => {
+    if (!claimHint()) return;
+    setHint(true);
+    const t = setTimeout(() => setHint(false), HINT_VISIBLE_MS);
+    return () => clearTimeout(t);
+  }, []);
 
   const spec = usePoster((s) => s.spec);
   const sizeId = usePoster((s) => s.sizeId);
@@ -70,6 +105,10 @@ export function Poster() {
     registerPatternProvider(map);
     map.on("render", () => scheduleFx.current());
     map.on("error", (e) => console.error("map error:", e.error?.message ?? e));
+    // The first drag or scroll means the visitor found it; the hint has done its job.
+    map.on("movestart", (e) => {
+      if ((e as { originalEvent?: Event }).originalEvent) setHint(false);
+    });
     map.on("moveend", (e) => {
       const c = map.getCenter();
       // originalEvent is set only for user gestures (drag, scroll, pinch), not
@@ -164,6 +203,19 @@ export function Poster() {
         <div ref={mapEl} className="poster-map" />
         <canvas ref={overlayEl} className="poster-overlay" />
         <canvas ref={fxEl} className="poster-fx" />
+        {hint && (
+          <button type="button" className="map-hint" onClick={() => setHint(false)}>
+            <span className="map-hint-pointer" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="6" y="3" width="12" height="18" rx="6" />
+                <path d="M12 7v3" />
+              </svg>
+            </span>
+            {matchMedia("(pointer: coarse)").matches
+              ? "Drag to move · pinch to zoom"
+              : "Drag to move · scroll or pinch to zoom"}
+          </button>
+        )}
       </div>
     </div>
   );

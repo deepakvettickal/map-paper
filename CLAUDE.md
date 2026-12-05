@@ -40,6 +40,7 @@ through one WebGL pass; the same function serves the preview and `renderPoster()
 
 ## Conventions
 
+- **The app opens on `src/config/default-preset.json`** (a saved config) unless the URL names a style or view.
 - **Every style carries its own place.** `defaultView` sets the centre, zoom and text a style opens at, and
   picking a style in the sidebar moves there. The gallery screenshots use it too.
 - **Styles are data.** A new style is a new JSON file plus an entry in `src/styles/index.ts`. Never
@@ -87,6 +88,13 @@ Firestore. Never add a client-side database SDK or put credentials in the bundle
 
 Styles whose flat version exists but whose full look needs a later phase: Ukiyo-e (cloud bands) and Art Deco
 (sunburst ornaments).
+
+## Releases
+
+Semantic versioning in `package.json`: a new style or feature bumps the minor version, a fix bumps the patch,
+and anything that breaks saved configs or `?style=` links bumps the major version. Every PR that changes
+behaviour adds its notes to `CHANGELOG.md`. After the PR merges, tag `main` as `vX.Y.Z` and publish a GitHub
+release with that version's changelog section.
 
 ## Attribution
 

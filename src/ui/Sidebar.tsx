@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { ThemeButton } from "./ThemeButton";
 import { parsePreset, presetFilename, toPreset } from "../config/preset";
@@ -13,6 +13,7 @@ import { searchPlaces, reverseGeocode, type Place } from "../services/geocode";
 import { downloadBlob, renderPoster } from "../engine/exportPng";
 import { previewSize } from "../poster/Poster";
 import type { StyleSpec } from "../config/types";
+import { hexToOklch } from "../engine/color";
 
 const COLOR_LABELS: [keyof StyleSpec["colors"], string][] = [
   ["land", "Land"],
@@ -42,6 +43,38 @@ const PATTERN_LABELS: Record<string, string> = {
   forest: "Forest ink",
   buildings: "Buildings ink",
 };
+
+/**
+ * A gradient for the headline buttons from the style's own palette: four of its six
+ * most colourful entries, in random order, looped so the hover shimmer wraps seamlessly.
+ */
+function buttonGradient(colors: StyleSpec["colors"]) {
+  const all = [...new Set(Object.values(colors).flat().filter((v): v is string => typeof v === "string"))];
+  const vivid = all.sort((a, b) => hexToOklch(b).c - hexToOklch(a).c).slice(0, 6);
+  const picks = vivid.sort(() => Math.random() - 0.5).slice(0, 4);
+  return `linear-gradient(100deg, ${[...picks, picks[0]].join(", ")})`;
+}
+
+/** Sets --fill on a range input so CSS can colour the track up to the thumb. */
+function fill(value: number, min: number, max: number) {
+  return { "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties;
+}
+
+/** A sidebar section whose title toggles it open and closed. Starts expanded. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section className={open ? undefined : "collapsed"}>
+      <h2>
+        <button type="button" className="section-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {title}
+          <span className="chevron" aria-hidden="true" />
+        </button>
+      </h2>
+      {open && children}
+    </section>
+  );
+}
 
 function LocationSearch() {
   const jumpTo = usePoster((s) => s.jumpTo);
@@ -142,6 +175,12 @@ export function Sidebar() {
   const size = SIZES.find((z) => z.id === s.sizeId)!;
   const derived = derivedColors(s.spec);
   const px = pixelSize(size, s.dpi);
+  // Re-picked when the style changes or is randomised, not on every colour-picker drag.
+  const gradient = useMemo(
+    () => buttonGradient(s.spec.colors),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s.spec.id, s.drift],
+  );
 
   // Presets: the whole poster as JSON, so a look can be saved, shared and restored.
   const savePreset = () => {
@@ -201,20 +240,13 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" style={{ "--btn-gradient": gradient } as React.CSSProperties}>
       <header className="brand">
         <h1>map-paper</h1>
         <ThemeButton />
       </header>
 
-      <section>
-        <h2>Location</h2>
-        <LocationSearch />
-        <div className="hint">{formatCoords(s.view.center)} · z{s.view.zoom.toFixed(1)}</div>
-      </section>
-
-      <section>
-        <h2>Style</h2>
+      <Section title="Style">
         <select
           value={s.spec.id}
           onChange={(e) => s.setSpec(STYLES.find((st) => st.id === e.target.value)!)}
@@ -235,10 +267,9 @@ export function Sidebar() {
         <button className="link" onClick={() => s.setSpec(STYLES.find((st) => st.id === s.spec.id)!)}>
           Reset colours
         </button>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Art renderer</h2>
+      <Section title="Art renderer">
         {hasEffects(s.spec.effects) ? (
           <>
             <label className="check">
@@ -253,6 +284,7 @@ export function Sidebar() {
                 max={2}
                 step={0.05}
                 value={s.fxAmount}
+                style={fill(s.fxAmount, 0, 2)}
                 disabled={!s.fxOn}
                 onChange={(e) => s.set({ fxAmount: Number(e.target.value) })}
               />
@@ -262,10 +294,9 @@ export function Sidebar() {
         ) : (
           <div className="hint">This style is intentionally clean and digital.</div>
         )}
-      </section>
+      </Section>
 
-      <section>
-        <h2>Text</h2>
+      <Section title="Text">
         <label className="check">
           <input
             type="checkbox"
@@ -324,15 +355,15 @@ export function Sidebar() {
             max={2}
             step={0.05}
             value={s.textScale}
+            style={fill(s.textScale, 0.4, 2)}
             disabled={!s.showText}
             onChange={(e) => s.set({ textScale: Number(e.target.value) })}
           />
           <span>{Math.round(s.textScale * 100)}%</span>
         </label>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Border</h2>
+      <Section title="Border">
         <select
           value={activeBorder(s)}
           onChange={(e) => s.set({ border: e.target.value as (typeof BORDERS)[number] })}
@@ -351,14 +382,14 @@ export function Sidebar() {
             max={3}
             step={0.05}
             value={s.borderScale}
+            style={fill(s.borderScale, 0, 3)}
             onChange={(e) => s.set({ borderScale: Number(e.target.value) })}
           />
           <span>{Math.round(s.borderScale * 100)}%</span>
         </label>
-      </section>
+      </Section>
 
-      <section>
-        <h2>Colours</h2>
+      <Section title="Colours">
         <div className="colors">
           {COLOR_LABELS.map(([key, label]) => (
             <label key={key}>
@@ -411,7 +442,7 @@ export function Sidebar() {
             </label>
           ))}
         </div>
-      </section>
+      </Section>
 
       <section>
         <button
@@ -424,11 +455,15 @@ export function Sidebar() {
         >
           🎲 Surprise me
         </button>
-        <div className="hint">New style, new city, new palette.</div>
+        <div className="hint">Randomise style, city &amp; palette.</div>
       </section>
 
-      <section>
-        <h2>Export</h2>
+      <Section title="Location">
+        <LocationSearch />
+        <div className="hint">{formatCoords(s.view.center)} · z{s.view.zoom.toFixed(1)}</div>
+      </Section>
+
+      <Section title="Export">
         <select value={s.sizeId} onChange={(e) => s.set({ sizeId: e.target.value })}>
           {SIZES.map((z) => (
             <option key={z.id} value={z.id}>
@@ -457,7 +492,9 @@ export function Sidebar() {
         </div>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={loadPreset} />
         {status && <div className="hint">{status}</div>}
-      </section>
+      </Section>
+
+      <p className="hint privacy">Cookies not tracked. Anonymous telemetry collected.</p>
     </aside>
   );
 }
