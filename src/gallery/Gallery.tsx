@@ -6,7 +6,7 @@ import { fetchGallery, rememberMine, stillPending, submitToGallery, type Gallery
 import { sessionId } from "../services/telemetry";
 import { downloadBlob } from "../engine/exportPng";
 import { STYLES } from "../styles";
-import { DEFAULT_SIZE_ID, SIZES, pixelSize } from "../config/sizes";
+import { DEFAULT_SIZE_ID, SIZES, formatOf, pixelSize } from "../config/sizes";
 import type { Stats } from "../../functions/_lib/stats";
 import { aspect, cachedThumbnail, galleryThumbnail, renderPreset, thumbnail } from "./render";
 import { handle, styleName as suggestName } from "./names";
@@ -60,11 +60,11 @@ function packRows(items: GalleryItem[], width: number, target: number): Slot[][]
   return rows;
 }
 
-/** The PNG Download makes, e.g. "3840 × 2160 px", so its size is no surprise. */
+/** The PNG Download makes, e.g. "21:9 · 3440 × 1440 px", so its shape and size are no surprise. */
 function resolution(p: Preset) {
   const size = SIZES.find((z) => z.id === p.output?.sizeId) ?? SIZES.find((z) => z.id === DEFAULT_SIZE_ID)!;
   const { width, height } = pixelSize(size, p.output?.dpi ?? 300);
-  return `${width} × ${height} px`;
+  return `${formatOf(size).ratio} · ${width} × ${height} px`;
 }
 
 function baseStyleName(p: Preset) {

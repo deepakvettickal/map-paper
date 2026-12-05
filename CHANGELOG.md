@@ -5,6 +5,15 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.9.0] - 2026-12-05
+
+### Added
+
+- Export is now a **format** (aspect ratio) and a **resolution**. New formats: Ultrawide 21:9 (including
+  3440 × 1440 for 34" monitors), Super ultrawide 32:9, Laptop 16:10 and Laptop 3:2. Switching format keeps the
+  closest resolution. Existing sizes keep their ids, so saved configs and `?size=` links open as before.
+- Gallery posters show their aspect ratio next to the resolution.
+
 ## [0.8.3] - 2026-12-05
 
 ### Fixed

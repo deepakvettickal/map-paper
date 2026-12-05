@@ -172,7 +172,8 @@ Then:
 1. **Search for a place** in the sidebar. You can also drag and scroll the poster to frame it yourself.
 2. **Pick a style**, then change any of the colours, fonts, border and text if you want to.
    **Highlight** marks places on the poster with a colour and a label.
-3. **Choose a size.** A4, A3, square, phone, or 4K desktop. Paper sizes also have a DPI setting.
+3. **Choose a format, then a resolution.** Print (A4, A3, square), phone wallpaper, desktop 16:9 (720p to 8K),
+   ultrawide 21:9, super ultrawide 32:9, and laptop 16:10 and 3:2. Paper sizes also have a DPI setting.
 4. **Hit Download PNG** and the file goes to your downloads folder.
 
 **Save config** writes the whole poster to a JSON file: the style, every colour, the place, the text and the
@@ -183,7 +184,7 @@ In a hurry, or just browsing? **Surprise me** picks a style, a city and a fresh 
 section title to fold it away.
 
 On a phone the poster fills the screen and the controls slide up from the bottom. Export starts on Phone
-wallpaper, and switches to Desktop 1080p when you turn the phone sideways.
+wallpaper, and switches to Desktop 16:9 at 1080p when you turn the phone sideways.
 
 You can link straight to a style and a place: `?style=nolli&lat=51.5&lng=-0.12&zoom=14&size=desktop`.
 

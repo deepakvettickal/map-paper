@@ -11,7 +11,7 @@ import { BORDERS, BORDER_LABELS } from "../poster/borders";
 import { hasEffects } from "../engine/effects";
 import { derivedColors } from "../engine/buildMapStyle";
 import { STYLES } from "../styles";
-import { SIZES, pixelSize } from "../config/sizes";
+import { FORMATS, SIZES, pixelSize } from "../config/sizes";
 import { FONTS } from "../config/fonts";
 import { searchPlaces, reverseGeocode, type Place } from "../services/geocode";
 import { downloadBlob, renderPoster } from "../engine/exportPng";
@@ -63,6 +63,12 @@ function buttonGradient(colors: StyleSpec["colors"]) {
  * A sidebar section whose title toggles it open and closed. Only the sections most
  * people need start expanded, so the panel opens short.
  */
+/** On switching format, the size in it whose width is closest to the current one. */
+function nearestIn(format: string, width: number) {
+  const sizes = SIZES.filter((z) => z.format === format);
+  return sizes.reduce((best, z) => (Math.abs(pixelSize(z, 300).width - width) < Math.abs(pixelSize(best, 300).width - width) ? z : best)).id;
+}
+
 function Section({ title, open: initial = false, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(initial);
   return (
@@ -493,10 +499,17 @@ export function Sidebar() {
       </Section>
 
       <Section title="Export" open>
-        <select value={s.sizeId} onChange={(e) => s.set({ sizeId: e.target.value })}>
-          {SIZES.map((z) => (
+        <select aria-label="Format" value={size.format} onChange={(e) => s.set({ sizeId: nearestIn(e.target.value, px.width) })}>
+          {FORMATS.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.label}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Resolution" value={s.sizeId} onChange={(e) => s.set({ sizeId: e.target.value })}>
+          {SIZES.filter((z) => z.format === size.format).map((z) => (
             <option key={z.id} value={z.id}>
-              {z.label}
+              {z.unit === "px" ? `${z.width} × ${z.height} · ${z.label}` : z.label}
             </option>
           ))}
         </select>
@@ -509,9 +522,11 @@ export function Sidebar() {
             ))}
           </select>
         )}
-        <div className="hint">
-          {px.width} × {px.height} px
-        </div>
+        {size.unit === "mm" && (
+          <div className="hint">
+            {px.width} × {px.height} px
+          </div>
+        )}
         <button
           className="primary"
           onClick={doExport} disabled={status === "Rendering…"}>
