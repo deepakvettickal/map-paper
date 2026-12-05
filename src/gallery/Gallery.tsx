@@ -95,13 +95,18 @@ function Tile({ item, w, h }: Slot) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
 
+  const [dlError, setDlError] = useState(false);
   const download = async () => {
     setBusy(true);
+    setDlError(false);
     try {
       // Built from the saved config, the same way Download PNG makes it.
       const blob = await renderPreset(item.preset);
       const slug = item.styleName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       downloadBlob(blob, `${slug}-${item.preset.spec.id}.png`);
+    } catch (e) {
+      console.error("gallery download failed", e);
+      setDlError(true);
     } finally {
       setBusy(false);
     }
@@ -138,6 +143,7 @@ function Tile({ item, w, h }: Slot) {
           {Number.isNaN(date.getTime()) ? "" : ` · ${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`}
         </div>
         {item.comment && <p className="tile-comment">{item.comment}</p>}
+        {dlError && <p className="hint error">Could not render this poster. Try again, or on a computer.</p>}
       </figcaption>
     </figure>
   );
@@ -229,7 +235,9 @@ function SubmitForm({ onDone }: { onDone: (item: GalleryItem) => void }) {
             {sending ?? "Add to Gallery"}
           </button>
         </div>
-        <div className="hint">Anyone visiting map-paper can see and download posters in the gallery.</div>
+        <div className="hint">
+          Once approved, anyone visiting map-paper can see and download it. You will see it straight away.
+        </div>
       </div>
     </form>
   );

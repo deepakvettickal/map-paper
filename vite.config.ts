@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
 import { loadStats } from "./functions/_lib/stats";
+import { parseSubmission } from "./functions/_lib/submission";
 import base from "./src/config/default-preset.json";
 import nolli from "./src/styles/nolli.json";
 import starry from "./src/styles/starry-night.json";
@@ -84,23 +85,14 @@ function devGallery(): Plugin {
             headers: { "content-type": String(req.headers["content-type"]) },
             body: Buffer.concat(chunks),
           }).formData();
-          const b = JSON.parse(String(form.get("meta")));
-          if (!String(b.styleName ?? "").trim()) return res.writeHead(400).end("Give the style a name");
+          // The same checks as the live endpoint, so localhost refuses what production would.
+          const parsed = await parseSubmission(form);
+          if (!parsed.ok) return res.writeHead(parsed.status).end(parsed.message);
+          const { thumb, session: _session, ...sub } = parsed.sub;
           const id = `local-${Date.now()}`;
-          const keys: Record<string, string> = {};
-          const f = form.get("thumb") as File | null;
-          if (!f) return res.writeHead(400).end("The poster image is missing");
-          keys.thumb = `gallery/${id}/thumb.webp`;
-          images.set(keys.thumb, { type: f.type, data: Buffer.from(await f.arrayBuffer()) });
-          const item = {
-            id,
-            styleName: String(b.styleName).trim().slice(0, 60),
-            author: String(b.author ?? "").trim().slice(0, 40),
-            comment: String(b.comment ?? "").trim().slice(0, 280),
-            createdAt: new Date().toISOString(),
-            preset: b.preset,
-            thumbUrl: `/api/gallery-image/${keys.thumb}`,
-          };
+          const key = `gallery/${id}/thumb.webp`;
+          images.set(key, { type: thumb.type, data: Buffer.from(await thumb.arrayBuffer()) });
+          const item = { id, ...sub, createdAt: new Date().toISOString(), thumbUrl: `/api/gallery-image/${key}` };
           items.unshift(item);
           res.setHeader("content-type", "application/json");
           res.end(JSON.stringify(item));

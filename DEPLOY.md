@@ -79,6 +79,18 @@ npx wrangler r2 bucket create map-paper-gallery
 
 The bucket is bound as `GALLERY` in [`wrangler.toml`](wrangler.toml), so deploys pick it up.
 
+**Approving posters.** New entries are saved with `approved: false` and stay hidden from everyone but the
+person who posted until you approve them: in the Firestore console, open the entry in `events` and set
+`approved` to `true`. The list is cached at the edge for a minute, so it shows up within a minute.
+
+**Index.** The gallery list is sorted newest-first by Firestore, which needs one composite index:
+
+```bash
+gcloud firestore indexes composite create --collection-group=events --query-scope=COLLECTION \
+  --field-config=field-path=in_gallery,order=ascending --field-config=field-path=approved,order=ascending \
+  --field-config=field-path=gallery.at,order=descending
+```
+
 **Totals.** `/api/stats` counts downloads, shares, dice rolls and visits live, cached for ten minutes at the
 edge. The most mapped city and the number of countries need every event read, so
 [`monthly-stats.yml`](.github/workflows/monthly-stats.yml) runs `scripts/monthly-stats.ts` on the 1st of each

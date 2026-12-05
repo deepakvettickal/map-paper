@@ -149,22 +149,32 @@ export async function patchDoc(env: FirestoreEnv, name: string, data: Doc): Prom
   return decodeDoc(d);
 }
 
-/** Documents in `collection` whose fields equal every value in `where`. */
+/** A Firestore filter requiring every field in `where` to equal its value. */
+function whereClause(where: Record<string, string | boolean>) {
+  const filters = Object.entries(where).map(([k, v]) => ({
+    fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: toFirestore(v) },
+  }));
+  return filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } };
+}
+
+/**
+ * Documents in `collection` whose fields equal every value in `where`, optionally
+ * sorted. Sorting on another field needs a composite index in Firestore.
+ */
 export async function findDocs(
   env: FirestoreEnv,
   collection: string,
   where: Record<string, string | boolean>,
   limit = 300,
+  orderBy?: { field: string; direction: "ASCENDING" | "DESCENDING" },
 ): Promise<StoredDoc[]> {
-  const filters = Object.entries(where).map(([k, v]) => ({
-    fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: toFirestore(v) },
-  }));
   const rows = (await call<{ document?: RawDoc }[]>(env, `${base(env)}:runQuery`, {
     method: "POST",
     body: JSON.stringify({
       structuredQuery: {
         from: [{ collectionId: collection }],
-        where: filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } },
+        where: whereClause(where),
+        ...(orderBy ? { orderBy: [{ field: { fieldPath: orderBy.field }, direction: orderBy.direction }] } : {}),
         limit,
       },
     }),
@@ -177,16 +187,13 @@ export async function findDocs(
  * aggregation, which bills one read per thousand matches rather than one per document.
  */
 export async function countDocs(env: FirestoreEnv, collection: string, where: Record<string, string | boolean>): Promise<number> {
-  const filters = Object.entries(where).map(([k, v]) => ({
-    fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: toFirestore(v) },
-  }));
   const rows = await call<{ result?: { aggregateFields?: { n?: FsValue } } }[]>(env, `${base(env)}:runAggregationQuery`, {
     method: "POST",
     body: JSON.stringify({
       structuredAggregationQuery: {
         structuredQuery: {
           from: [{ collectionId: collection }],
-          where: filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } },
+          where: whereClause(where),
         },
         aggregations: [{ alias: "n", count: {} }],
       },
@@ -224,9 +231,6 @@ export async function scanDocs(
   fields: string[],
   page = 500,
 ): Promise<StoredDoc[]> {
-  const filters = Object.entries(where).map(([k, v]) => ({
-    fieldFilter: { field: { fieldPath: k }, op: "EQUAL", value: toFirestore(v) },
-  }));
   const out: StoredDoc[] = [];
   let after: string | null = null;
   for (;;) {
@@ -235,7 +239,7 @@ export async function scanDocs(
       body: JSON.stringify({
         structuredQuery: {
           from: [{ collectionId: collection }],
-          where: filters.length === 1 ? filters[0] : { compositeFilter: { op: "AND", filters } },
+          where: whereClause(where),
           select: { fields: fields.map((f) => ({ fieldPath: f })) },
           orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
           ...(after ? { startAt: { values: [{ referenceValue: after }], before: false } } : {}),

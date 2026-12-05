@@ -14,7 +14,8 @@ patch, and anything that breaks saved configs or `?style=` links bumps the major
   resolution and date, with an optional comment, and a Download button that rebuilds the full poster from
   its saved config.
 - **✦ Add to Gallery** under Export: name your style (or roll for a suggestion), optionally add your name and
-  a comment. Only a small thumbnail is stored, in Cloudflare R2.
+  a comment. Only a small thumbnail is stored, in Cloudflare R2. New posters appear for everyone once
+  approved; the person who posted sees theirs straight away.
 - Running totals under the gallery: posters downloaded, shared, dice rolls, visits, countries, and the most
   mapped city, which a monthly GitHub Action works out from where posters actually point.
 

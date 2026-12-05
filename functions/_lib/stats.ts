@@ -21,7 +21,7 @@ export interface Stats {
 export async function loadStats(env: FirestoreEnv): Promise<Stats> {
   const [exports, shared, rolls, visits, summary] = await Promise.all([
     countDocs(env, "events", { name: "export" }),
-    countDocs(env, "events", { in_gallery: true }),
+    countDocs(env, "events", { in_gallery: true, approved: true }),
     countDocs(env, "events", { name: "randomise" }),
     countDocs(env, "events", { name: "visit" }),
     getDoc(env, "stats/summary"),
