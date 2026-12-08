@@ -5,6 +5,13 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.11.0] - 2026-12-08
+
+### Changed
+
+- The app opens on the Gallery tab. Links that name a style or place (`?style=`, `?lat=`/`?lng=`) still open
+  in Build.
+
 ## [0.10.0] - 2026-12-05
 
 ### Added

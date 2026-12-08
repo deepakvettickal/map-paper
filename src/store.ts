@@ -200,7 +200,8 @@ export const usePoster = create<PosterStore>((set) => ({
   highlights: [],
   highlightTool: null,
   pickGroup: null,
-  appView: "build",
+  // Visitors land on the Gallery; a link naming a style or place still opens that poster in Build.
+  appView: ["style", "lat", "lng"].some((k) => params.has(k)) ? "build" : "gallery",
   submitting: false,
   draft: [],
   setHighlightTool: (highlightTool) => set({ highlightTool, draft: [], pickGroup: null }),
