@@ -36,6 +36,7 @@ type Editable =
   | "borderScale"
   | "uiTheme"
   | "showText"
+  | "textPanel"
   | "textScale"
   | "fxOn"
   | "fxAmount"
@@ -61,6 +62,8 @@ interface PosterStore {
   /** Chrome around the poster. */
   uiTheme: UiTheme;
   showText: boolean;
+  /** Solid band behind the title block, inside the frame. */
+  textPanel: boolean;
   textScale: number;
   /** Art renderer on/off and overall strength (0–2). */
   fxOn: boolean;
@@ -145,6 +148,7 @@ function presetState(p: Preset, fallback?: { sizeId: string; dpi: number }) {
     title: p.text.title,
     subtitle: p.text.subtitle,
     showText: p.text.show,
+    textPanel: p.text.panel ?? false,
     textScale: p.text.scale,
     showCoords: p.text.coords,
     showLabels: p.map?.labels ?? false,
@@ -189,6 +193,7 @@ export const usePoster = create<PosterStore>((set) => ({
   drift: null,
   uiTheme: storedTheme(),
   showText: true,
+  textPanel: false,
   textScale: 0.6,
   fxOn: true,
   fxAmount: 0.5,

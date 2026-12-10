@@ -31,6 +31,7 @@ export function renderPreset(p: Preset, width?: number): Promise<Blob> {
       subtitle: p.text.subtitle,
       coords: p.text.coords ? formatCoords(p.view.center) : null,
       show: p.text.show,
+      panel: p.text.panel ?? false,
       scale: p.text.scale,
       border: p.border?.type ?? p.spec.border ?? "plain",
       borderScale: p.border?.scale ?? 1,

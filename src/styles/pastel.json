@@ -45,9 +45,6 @@
     "subtitle": "Josefin Sans"
   },
   "frameWidth": 0.035,
-  "textPanel": {
-    "height": 14
-  },
   "effects": {
     "paper": 0.25,
     "paperColor": "#d9c7ac",

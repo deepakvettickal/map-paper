@@ -58,9 +58,6 @@
     "subtitle": "Space Grotesk"
   },
   "frameWidth": 0.032,
-  "textPanel": {
-    "height": 14
-  },
   "effects": {
     "paper": 0.22,
     "paperColor": "#cfc59f",

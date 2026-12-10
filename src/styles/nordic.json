@@ -43,9 +43,6 @@
     "subtitle": "Josefin Sans"
   },
   "frameWidth": 0.038,
-  "textPanel": {
-    "height": 13
-  },
   "effects": {
     "grain": 0.02,
     "vignette": 0.06

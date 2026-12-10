@@ -44,9 +44,6 @@
     "subtitle": "Press Start 2P"
   },
   "frameWidth": 0.03,
-  "textPanel": {
-    "height": 15
-  },
   "effects": {
     "pixelate": 0.0011,
     "grain": 0.02

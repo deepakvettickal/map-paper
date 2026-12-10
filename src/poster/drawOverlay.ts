@@ -7,6 +7,8 @@ export interface OverlayText {
   coords: string | null;
   /** Hide the title block entirely (the credit note always stays). */
   show: boolean;
+  /** Solid band behind the title block, inside the frame. */
+  panel: boolean;
   /** Multiplier for the title block's text size. */
   scale: number;
   /** Border treatment and a multiplier on its thickness. */
@@ -70,7 +72,7 @@ export function drawOverlay(
 
   // The panel hugs the text: a fixed height would leave a huge band on wide posters.
   const pad = 3.5 * u * Math.min(1, k);
-  const panel = lines.length && spec.textPanel ? blockHeight + pad * 2 : 0;
+  const panel = lines.length && text.panel ? blockHeight + pad * 2 : 0;
   if (panel) {
     ctx.fillStyle = c.frame;
     ctx.fillRect(f, h - f - panel, w - 2 * f, panel);

@@ -37,9 +37,6 @@
     "subtitle": "Cormorant Garamond"
   },
   "frameWidth": 0.04,
-  "textPanel": {
-    "height": 15
-  },
   "effects": {
     "paper": 0.35,
     "paperColor": "#cbbd98",
