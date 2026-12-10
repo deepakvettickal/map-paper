@@ -60,9 +60,6 @@
     "subtitle": "IBM Plex Mono"
   },
   "frameWidth": 0.04,
-  "textPanel": {
-    "height": 16
-  },
   "effects": {
     "wobble": 0.002,
     "wobbleScale": 20,

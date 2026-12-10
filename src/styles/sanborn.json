@@ -41,9 +41,6 @@
     "subtitle": "Old Standard TT"
   },
   "frameWidth": 0.03,
-  "textPanel": {
-    "height": 15
-  },
   "effects": {
     "paper": 0.3,
     "paperColor": "#d5c9a8",

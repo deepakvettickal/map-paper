@@ -229,6 +229,7 @@ export function Sidebar() {
           subtitle: s.subtitle,
           coords: s.showCoords ? formatCoords(s.view.center) : null,
           show: s.showText,
+          panel: s.textPanel,
           scale: s.textScale,
           border: activeBorder(s),
           borderScale: s.borderScale,
@@ -337,6 +338,15 @@ export function Sidebar() {
             onChange={(e) => s.set({ showLabels: e.target.checked })}
           />
           Place names on map
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={s.textPanel}
+            disabled={!s.showText}
+            onChange={(e) => s.set({ textPanel: e.target.checked })}
+          />
+          Text panel inside border
         </label>
         <label className="check">
           <input

@@ -37,9 +37,6 @@
     "subtitle": "Libre Baskerville"
   },
   "frameWidth": 0.04,
-  "textPanel": {
-    "height": 15
-  },
   "effects": {
     "paper": 0.4,
     "paperColor": "#c4b28c",

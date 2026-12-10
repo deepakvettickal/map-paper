@@ -53,9 +53,6 @@
     "subtitle": "Roboto"
   },
   "frameWidth": 0.025,
-  "textPanel": {
-    "height": 15
-  },
   "effects": {
     "vignette": 0.22,
     "grain": 0.012

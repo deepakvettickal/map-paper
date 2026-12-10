@@ -5,6 +5,14 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.12.0] - 2026-12-10
+
+### Changed
+
+- The solid text panel inside the border is now a **Text panel inside border** checkbox in the Text section,
+  off by default. The 22 styles that used to force it on (Nordic, Bauhaus, Watercolor and others) now open
+  with the title over the map. Saved configs keep their panel setting; older ones open without it.
+
 ## [0.11.0] - 2026-12-08
 
 ### Changed

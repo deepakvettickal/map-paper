@@ -14,7 +14,7 @@ export interface Preset {
   savedAt: string;
   spec: StyleSpec;
   view: { center: [number, number]; zoom: number; bearing: number };
-  text: { title: string; subtitle: string; show: boolean; scale: number; coords: boolean };
+  text: { title: string; subtitle: string; show: boolean; scale: number; coords: boolean; panel?: boolean };
   map: { labels: boolean };
   border: { type: BorderType | null; scale: number };
   effects: { on: boolean; amount: number };
@@ -35,6 +35,7 @@ export interface PresetSource {
   title: string;
   subtitle: string;
   showText: boolean;
+  textPanel: boolean;
   textScale: number;
   showCoords: boolean;
   showLabels: boolean;
@@ -60,6 +61,7 @@ export function toPreset(s: PresetSource, frame?: { width: number; height: numbe
       show: s.showText,
       scale: s.textScale,
       coords: s.showCoords,
+      panel: s.textPanel,
     },
     map: { labels: s.showLabels },
     border: { type: s.border, scale: s.borderScale },

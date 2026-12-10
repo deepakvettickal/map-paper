@@ -53,9 +53,6 @@
     "subtitle": "Shippori Mincho"
   },
   "frameWidth": 0.035,
-  "textPanel": {
-    "height": 14
-  },
   "effects": {
     "paper": 0.28,
     "paperColor": "#dcc3cb",

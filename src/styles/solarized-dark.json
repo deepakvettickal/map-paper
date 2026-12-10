@@ -53,9 +53,6 @@
     "subtitle": "IBM Plex Mono"
   },
   "frameWidth": 0.032,
-  "textPanel": {
-    "height": 13
-  },
   "effects": {
     "grain": 0.02,
     "vignette": 0.22

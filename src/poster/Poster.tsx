@@ -126,6 +126,7 @@ export function Poster() {
   const subtitle = usePoster((s) => s.subtitle);
   const showCoords = usePoster((s) => s.showCoords);
   const showText = usePoster((s) => s.showText);
+  const textPanel = usePoster((s) => s.textPanel);
   const textScale = usePoster((s) => s.textScale);
   const center = usePoster((s) => s.view.center);
   const showLabels = usePoster((s) => s.showLabels);
@@ -282,6 +283,7 @@ export function Poster() {
         subtitle,
         coords: showCoords ? formatCoords(center) : null,
         show: showText,
+        panel: textPanel,
         scale: textScale,
         border: activeBorder({ spec, border }),
         borderScale,
@@ -305,7 +307,7 @@ export function Poster() {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [box, spec, title, subtitle, showCoords, showText, textScale, border, borderScale, center, highlights]);
+  }, [box, spec, title, subtitle, showCoords, showText, textPanel, textScale, border, borderScale, center, highlights]);
 
   // Labels can be dragged anywhere. A press on one is caught before MapLibre sees it,
   // so the map does not pan; the drag then moves the label's offset from its shape.

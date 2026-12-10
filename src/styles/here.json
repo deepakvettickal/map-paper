@@ -47,9 +47,6 @@
     "subtitle": "Inter"
   },
   "frameWidth": 0.025,
-  "textPanel": {
-    "height": 15
-  },
   "effects": {},
   "labels": {
     "scale": 0.9
