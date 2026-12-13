@@ -35,13 +35,15 @@ export function macbookNotchContourBounds(
   width: number,
   height: number,
   enabled = true,
+  borderInset = 0,
 ): NotchBounds | null {
   const notch = macbookNotchBounds(sizeId, width, height, enabled);
   if (!notch) return null;
 
   const scale = Math.min(width, height);
-  const sideMargin = scale * 0.0039;
-  const bottomMargin = scale * 0.005;
+  const extra = Math.max(0, borderInset - scale * 0.005);
+  const sideMargin = scale * 0.0039 + extra;
+  const bottomMargin = scale * 0.005 + extra;
   return {
     x: notch.x - sideMargin,
     y: notch.y,
@@ -122,7 +124,9 @@ export function clearMacbookNotchTopRule(
   borderInset: number,
   lineWidth: number,
 ) {
-  const contour = macbookNotchContourBounds(sizeId, width, height);
+  const contour = macbookNotchContourBounds(
+    sizeId, width, height, true, borderInset,
+  );
   if (!contour) return;
 
   ctx.save();
@@ -143,17 +147,45 @@ export function drawMacbookNotchContour(
   color: string,
   borderInset: number,
   enabled = true,
+  frameColor?: string,
 ) {
   const cutout = macbookNotchBounds(sizeId, width, height, enabled);
-  const notch = macbookNotchContourBounds(sizeId, width, height, enabled);
+  const notch = macbookNotchContourBounds(
+    sizeId, width, height, enabled, borderInset,
+  );
   if (!cutout || !notch) return;
 
   ctx.save();
+  const cornerInset = Math.min(width, height) * 0.0015;
+  if (frameColor && borderInset > 0) {
+    traceNotchContour(ctx, notch, cutout, borderInset, cornerInset);
+    ctx.lineTo(notch.x + notch.width, 0);
+    ctx.lineTo(notch.x, 0);
+    ctx.closePath();
+    ctx.fillStyle = frameColor;
+    ctx.fill();
+  }
   ctx.strokeStyle = color;
   ctx.lineWidth = macbookNotchContourWidth(width, height);
   ctx.lineJoin = "round";
-  const cornerInset = Math.min(width, height) * 0.0015;
   traceNotchContour(ctx, notch, cutout, borderInset, cornerInset);
   ctx.stroke();
   ctx.restore();
+}
+
+export function drawMacbookNotchFrame(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  sizeId: string,
+  borderInset: number,
+  colors: { frame: string; text: string },
+) {
+  clearMacbookNotchTopRule(
+    ctx, width, height, sizeId, borderInset,
+    macbookNotchContourWidth(width, height),
+  );
+  drawMacbookNotchContour(
+    ctx, width, height, sizeId, colors.text, borderInset, true, colors.frame,
+  );
 }

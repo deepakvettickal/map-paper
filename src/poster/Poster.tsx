@@ -3,13 +3,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { buildMapStyle, registerPatternProvider } from "../engine/buildMapStyle";
 import { drawOverlay, loadFonts } from "./drawOverlay";
-import {
-  clearMacbookNotchArea,
-  clearMacbookNotchTopRule,
-  drawMacbookNotchContour,
-  macbookNotchClipPath,
-  macbookNotchContourWidth,
-} from "./macbookNotch";
+import { macbookNotchClipPath } from "./macbookNotch";
 import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { EffectsRenderer } from "../engine/effects";
 import { SIZES } from "../config/sizes";
@@ -290,6 +284,9 @@ export function Poster() {
         w: b.w / dpr,
         h: b.h / dpr,
       }));
+      const notchSizeId = notchContour && size.format === "macbook"
+        ? sizeId
+        : undefined;
       drawOverlay(ctx, w, h, spec, {
         title,
         subtitle,
@@ -299,20 +296,7 @@ export function Poster() {
         scale: textScale,
         border: activeBorder({ spec, border }),
         borderScale,
-      });
-      if (notchContour && size.format === "macbook") {
-        const borderInset = spec.frameWidth * Math.min(w, h) * borderScale;
-        clearMacbookNotchArea(ctx, w, h, sizeId);
-        clearMacbookNotchTopRule(
-          ctx,
-          w,
-          h,
-          sizeId,
-          borderInset,
-          macbookNotchContourWidth(w, h),
-        );
-        drawMacbookNotchContour(ctx, w, h, sizeId, spec.colors.text, borderInset);
-      }
+      }, notchSizeId);
       scheduleFx.current();
     };
     let frame = 0;
@@ -425,17 +409,11 @@ export function Poster() {
         className={`poster${fx ? " fx-on" : ""}`}
         style={{ width: box.width, height: box.height }}
       >
-        <div
-          ref={mapEl}
-          className="poster-map"
-          style={{ clipPath: notchClipPath }}
-        />
-        <canvas ref={overlayEl} className="poster-overlay" />
-        <canvas
-          ref={fxEl}
-          className="poster-fx"
-          style={{ clipPath: notchClipPath }}
-        />
+        <div className="poster-art" style={{ clipPath: notchClipPath }}>
+          <div ref={mapEl} className="poster-map" />
+          <canvas ref={overlayEl} className="poster-overlay" />
+          <canvas ref={fxEl} className="poster-fx" />
+        </div>
         {hint && (
           <button type="button" className="map-hint" onClick={() => setHint(false)}>
             <span className="map-hint-pointer" aria-hidden="true">

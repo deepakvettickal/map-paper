@@ -1,5 +1,6 @@
 import type { StyleSpec } from "../config/types";
 import { drawBorder, type BorderType } from "./borders";
+import { drawMacbookNotchFrame } from "./macbookNotch";
 
 export interface OverlayText {
   title: string;
@@ -29,6 +30,7 @@ export function drawOverlay(
   h: number,
   spec: StyleSpec,
   text: OverlayText,
+  notchSizeId?: string,
 ) {
   const c = spec.colors;
   const u = Math.min(w, h) / 100; // 1 unit = 1% of the shorter side
@@ -55,6 +57,7 @@ export function drawOverlay(
   }
 
   drawBorder(ctx, w, h, spec, text.border, f, u);
+  if (notchSizeId) drawMacbookNotchFrame(ctx, w, h, notchSizeId, f, c);
 
   // Title block lines, bottom-up layout computed first so a text panel can fit around it.
   const k = text.scale;

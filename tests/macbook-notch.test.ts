@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   clearMacbookNotchArea,
   drawMacbookNotchContour,
+  drawMacbookNotchFrame,
   macbookNotchBounds,
   macbookNotchClipPath,
   macbookNotchContourBounds,
@@ -113,6 +114,42 @@ test("notch contour starts below the top border in the outer border color", () =
   );
 });
 
+test("the frame band stays opaque until the final cutout", () => {
+  const fills: string[] = [];
+  const strokes: string[] = [];
+  let lowestPoint = 0;
+  const ctx = {
+    fillStyle: "",
+    strokeStyle: "",
+    globalCompositeOperation: "source-over",
+    save() {},
+    restore() { this.globalCompositeOperation = "source-over"; },
+    beginPath() {},
+    moveTo() {},
+    lineTo(_x: number, y: number) {
+      lowestPoint = Math.max(lowestPoint, y);
+    },
+    quadraticCurveTo() {},
+    closePath() {},
+    clearRect() {},
+    fill() {
+      fills.push(this.globalCompositeOperation === "source-over"
+        ? this.fillStyle
+        : this.globalCompositeOperation);
+    },
+    stroke() { strokes.push(this.strokeStyle); },
+  } as unknown as CanvasRenderingContext2D;
+
+  drawMacbookNotchFrame(ctx, 3024, 1964, "macbook-pro-14", 80, {
+    frame: "#B5463A",
+    text: "#2F2A28",
+  });
+
+  assert.deepEqual(fills, ["#B5463A"]);
+  assert.deepEqual(strokes, ["#2F2A28"]);
+  assert.ok(lowestPoint > 80, "the frame band must extend below the top rule");
+});
+
 test("notch cutout clears the map area with alpha", () => {
   const operations: string[] = [];
   const ctx = {
@@ -144,7 +181,9 @@ test("top border clearing spans the outer contour and only its rule", () => {
   } as unknown as CanvasRenderingContext2D;
   const width = 3024;
   const height = 1964;
-  const contour = macbookNotchContourBounds("macbook-pro-14", width, height)!;
+  const contour = macbookNotchContourBounds(
+    "macbook-pro-14", width, height, true, 52,
+  )!;
 
   clearMacbookNotchTopRule(ctx, width, height, "macbook-pro-14", 52, 3);
 

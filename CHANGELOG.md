@@ -14,6 +14,13 @@ patch, and anything that breaks saved configs or `?style=` links bumps the major
   PNG exports. Version 2 presets save the notch setting. Version 1 presets
   still load with the notch off.
 
+### Fixed
+
+- The poster's colored frame band follows the MacBook notch in the preview and
+  in PNG exports.
+- The notch cutout is applied after compositing so map colors do not show
+  through its edge on dark frames.
+
 ## [0.12.0] - 2026-12-10
 
 ### Changed
