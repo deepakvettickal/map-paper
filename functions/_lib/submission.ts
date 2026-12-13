@@ -58,7 +58,13 @@ export async function parseSubmission(form: FormData): Promise<Parsed> {
   const styleName = text("styleName");
   if (!styleName) return fail(400, "Give the style a name");
   const preset = body.preset as Preset | undefined;
-  if (!preset || preset.app !== "map-paper" || preset.version !== 1 || !preset.spec || !Array.isArray(preset.view?.center)) {
+  if (
+    !preset ||
+    preset.app !== "map-paper" ||
+    (preset.version !== 1 && preset.version !== 2) ||
+    !preset.spec ||
+    !Array.isArray(preset.view?.center)
+  ) {
     return fail(400, "That is not a map-paper poster");
   }
   return {

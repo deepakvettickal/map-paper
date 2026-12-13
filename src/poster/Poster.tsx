@@ -3,6 +3,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { buildMapStyle, registerPatternProvider } from "../engine/buildMapStyle";
 import { drawOverlay, loadFonts } from "./drawOverlay";
+import { macbookNotchClipPath } from "./macbookNotch";
 import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
 import { EffectsRenderer } from "../engine/effects";
 import { SIZES } from "../config/sizes";
@@ -121,6 +122,7 @@ export function Poster() {
 
   const spec = usePoster((s) => s.spec);
   const sizeId = usePoster((s) => s.sizeId);
+  const notchContour = usePoster((s) => s.notchContour);
   const jumpToken = usePoster((s) => s.jumpToken);
   const title = usePoster((s) => s.title);
   const subtitle = usePoster((s) => s.subtitle);
@@ -142,6 +144,10 @@ export function Poster() {
 
   // Fit the poster's aspect ratio into the available area.
   const size = SIZES.find((s) => s.id === sizeId)!;
+  const notchClipPath =
+    notchContour && size.format === "macbook"
+      ? macbookNotchClipPath(sizeId, box.width, box.height)
+      : undefined;
   useLayoutEffect(() => {
     const el = wrapRef.current!;
     const fit = () => {
@@ -278,6 +284,9 @@ export function Poster() {
         w: b.w / dpr,
         h: b.h / dpr,
       }));
+      const notchSizeId = notchContour && size.format === "macbook"
+        ? sizeId
+        : undefined;
       drawOverlay(ctx, w, h, spec, {
         title,
         subtitle,
@@ -287,7 +296,7 @@ export function Poster() {
         scale: textScale,
         border: activeBorder({ spec, border }),
         borderScale,
-      });
+      }, notchSizeId);
       scheduleFx.current();
     };
     let frame = 0;
@@ -307,7 +316,7 @@ export function Poster() {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [box, spec, title, subtitle, showCoords, showText, textPanel, textScale, border, borderScale, center, highlights]);
+  }, [box, spec, title, subtitle, showCoords, showText, textPanel, textScale, border, borderScale, center, highlights, notchContour, size, sizeId]);
 
   // Labels can be dragged anywhere. A press on one is caught before MapLibre sees it,
   // so the map does not pan; the drag then moves the label's offset from its shape.
@@ -400,9 +409,11 @@ export function Poster() {
         className={`poster${fx ? " fx-on" : ""}`}
         style={{ width: box.width, height: box.height }}
       >
-        <div ref={mapEl} className="poster-map" />
-        <canvas ref={overlayEl} className="poster-overlay" />
-        <canvas ref={fxEl} className="poster-fx" />
+        <div className="poster-art" style={{ clipPath: notchClipPath }}>
+          <div ref={mapEl} className="poster-map" />
+          <canvas ref={overlayEl} className="poster-overlay" />
+          <canvas ref={fxEl} className="poster-fx" />
+        </div>
         {hint && (
           <button type="button" className="map-hint" onClick={() => setHint(false)}>
             <span className="map-hint-pointer" aria-hidden="true">

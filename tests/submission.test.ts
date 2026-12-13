@@ -26,6 +26,18 @@ test("accepts a real submission and trims the text to its limits", async () => {
   assert.equal(r.sub.session, "s1");
 });
 
+test("accepts version 2 presets with notch state", async () => {
+  const presetV2 = {
+    ...preset,
+    version: 2,
+    output: { sizeId: "macbook-pro-14", dpi: 300, notchContour: true },
+  };
+  const result = await parseSubmission(form({ styleName: "MacBook", preset: presetV2 }));
+
+  assert.ok(result.ok);
+  assert.equal(result.sub.preset.version, 2);
+});
+
 test("refuses a picture that is not WebP", async () => {
   const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0])], "x.png");
   const r = await parseSubmission(form({ styleName: "A", preset }, png));

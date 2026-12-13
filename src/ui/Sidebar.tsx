@@ -240,6 +240,7 @@ export function Sidebar() {
         fx: activeEffects(s),
         labels: s.showLabels,
         highlights: s.highlights,
+        notchSizeId: s.notchContour && size.format === "macbook" ? size.id : undefined,
       });
       const slug = (s.title || "map").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       downloadBlob(blob, `${slug}-${s.spec.id}-${px.width}x${px.height}.png`);
@@ -511,6 +512,16 @@ export function Sidebar() {
             </option>
           ))}
         </select>
+        {size.format === "macbook" && (
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={s.notchContour}
+              onChange={(e) => s.setNotchContour(e.target.checked)}
+            />
+            Trace notch contour
+          </label>
+        )}
         {size.unit === "mm" && (
           <select value={s.dpi} onChange={(e) => s.set({ dpi: Number(e.target.value) })}>
             {[150, 200, 300].map((d) => (

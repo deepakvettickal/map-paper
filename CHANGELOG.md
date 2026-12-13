@@ -5,6 +5,15 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [Unreleased]
+
+### Added
+
+- Native wallpaper sizes for MacBook Air, MacBook Pro, and Surface Go.
+- An optional MacBook notch contour with a transparent cutout in previews and
+  PNG exports. Version 2 presets save the notch setting. Version 1 presets
+  still load with the notch off.
+
 ## [0.12.0] - 2026-12-10
 
 ### Changed

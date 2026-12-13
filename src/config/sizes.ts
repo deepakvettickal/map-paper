@@ -13,6 +13,7 @@ export const FORMATS = [
   { id: "32x9", label: "Super ultrawide 32:9", ratio: "32:9" },
   { id: "16x10", label: "Laptop 16:10", ratio: "16:10" },
   { id: "3x2", label: "Laptop 3:2", ratio: "3:2" },
+  { id: "macbook", label: "MacBook", ratio: "varies by model" },
 ] as const;
 
 export const SIZES: SizePreset[] = [
@@ -39,6 +40,11 @@ export const SIZES: SizePreset[] = [
   { id: "l32-1440", format: "3x2", label: "2K", width: 2160, height: 1440, unit: "px" },
   { id: "l32-1920", format: "3x2", label: "Surface Laptop", width: 2880, height: 1920, unit: "px" },
   { id: "l32-2000", format: "3x2", label: "Surface Pro", width: 3000, height: 2000, unit: "px" },
+  { id: "surface-go", format: "3x2", label: "Surface Go", width: 1920, height: 1280, unit: "px" },
+  { id: "macbook-air-13", format: "macbook", label: "Air 13″", width: 2560, height: 1664, unit: "px" },
+  { id: "macbook-air-15", format: "macbook", label: "Air 15″", width: 2880, height: 1864, unit: "px" },
+  { id: "macbook-pro-14", format: "macbook", label: "Pro 14″", width: 3024, height: 1964, unit: "px" },
+  { id: "macbook-pro-16", format: "macbook", label: "Pro 16″", width: 3456, height: 2234, unit: "px" },
 ];
 
 export const formatOf = (size: SizePreset) => FORMATS.find((f) => f.id === size.format)!;

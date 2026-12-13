@@ -6,6 +6,7 @@ import { drawOverlay, loadFonts, type OverlayText } from "../poster/drawOverlay"
 import type { ViewState } from "../store";
 import type { Highlight } from "../config/highlight";
 import { drawHighlightLabels, loadLabelFonts, placeLabels } from "../poster/highlightLabels";
+import { clearMacbookNotchArea } from "../poster/macbookNotch";
 
 interface ExportOptions {
   spec: StyleSpec;
@@ -22,6 +23,7 @@ interface ExportOptions {
   /** Draw place names on the map. */
   labels: boolean;
   highlights?: Highlight[];
+  notchSizeId?: string;
 }
 
 /**
@@ -83,7 +85,9 @@ export async function renderPoster(opts: ExportOptions): Promise<Blob> {
     const labels = placeLabels(highlights, (p) => map.project(p), opts.previewWidth, opts.previewHeight);
     const paint = (c: CanvasRenderingContext2D) => {
       drawHighlightLabels(c, opts.width, opts.height, labels);
-      drawOverlay(c, opts.width, opts.height, opts.spec, opts.text);
+      drawOverlay(
+        c, opts.width, opts.height, opts.spec, opts.text, opts.notchSizeId,
+      );
     };
 
     const out = document.createElement("canvas");
@@ -105,6 +109,9 @@ export async function renderPoster(opts: ExportOptions): Promise<Blob> {
     } else {
       ctx.drawImage(mapCanvas, 0, 0, opts.width, opts.height);
       paint(ctx);
+    }
+    if (opts.notchSizeId) {
+      clearMacbookNotchArea(ctx, opts.width, opts.height, opts.notchSizeId);
     }
 
     return await new Promise<Blob>((resolve, reject) =>

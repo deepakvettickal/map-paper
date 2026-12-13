@@ -9,7 +9,7 @@ import type { Highlight } from "./highlight";
  */
 export interface Preset {
   /** Bumped if the shape ever changes, so old files can be migrated. */
-  version: 1;
+  version: 2;
   app: "map-paper";
   savedAt: string;
   spec: StyleSpec;
@@ -18,7 +18,7 @@ export interface Preset {
   map: { labels: boolean };
   border: { type: BorderType | null; scale: number };
   effects: { on: boolean; amount: number };
-  output: { sizeId: string; dpi: number };
+  output: { sizeId: string; dpi: number; notchContour: boolean };
   /** Highlighted areas. Optional so configs saved before highlights still load. */
   highlights?: Highlight[];
   /**
@@ -45,12 +45,13 @@ export interface PresetSource {
   fxAmount: number;
   sizeId: string;
   dpi: number;
+  notchContour: boolean;
   highlights: Highlight[];
 }
 
 export function toPreset(s: PresetSource, frame?: { width: number; height: number }): Preset {
   return {
-    version: 1,
+    version: 2,
     app: "map-paper",
     savedAt: new Date().toISOString(),
     spec: s.spec,
@@ -66,7 +67,7 @@ export function toPreset(s: PresetSource, frame?: { width: number; height: numbe
     map: { labels: s.showLabels },
     border: { type: s.border, scale: s.borderScale },
     effects: { on: s.fxOn, amount: s.fxAmount },
-    output: { sizeId: s.sizeId, dpi: s.dpi },
+    output: { sizeId: s.sizeId, dpi: s.dpi, notchContour: s.notchContour },
     ...(s.highlights.length ? { highlights: s.highlights } : {}),
     ...(frame?.width && frame.height ? { frame: { width: frame.width, height: frame.height } } : {}),
   };
@@ -80,14 +81,25 @@ export function parsePreset(text: string): Preset {
   } catch {
     throw new Error("That file is not valid JSON");
   }
-  const p = raw as Partial<Preset>;
+  const p = raw as Omit<Partial<Preset>, "version" | "output"> & {
+    version?: number;
+    output?: Partial<Preset["output"]>;
+  };
   if (p?.app !== "map-paper") throw new Error("That file is not a map-paper preset");
-  if (p.version !== 1) throw new Error(`Unsupported preset version: ${String(p.version)}`);
+  if (p.version !== 1 && p.version !== 2) {
+    throw new Error(`Unsupported preset version: ${String(p.version)}`);
+  }
   if (!p.spec?.colors || !p.spec.roadWidths) throw new Error("The preset is missing its style");
   if (!Array.isArray(p.view?.center) || p.view.center.length !== 2) {
     throw new Error("The preset is missing a valid location");
   }
-  return p as Preset;
+  const output = p.output
+    ? {
+        ...p.output,
+        notchContour: p.version === 2 && p.output.notchContour === true,
+      }
+    : undefined;
+  return { ...p, version: 2, ...(output ? { output } : {}) } as Preset;
 }
 
 export function presetFilename(p: Preset) {
