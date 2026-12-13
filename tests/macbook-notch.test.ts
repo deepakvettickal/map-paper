@@ -29,11 +29,11 @@ test("notch bounds are centered and scaled for each MacBook export size", () => 
     assert.ok(bounds.y + bounds.height < height);
     const contour = macbookNotchContourBounds(model, width, height);
     assert.ok(contour);
-    const horizontalMargin = Math.min(width, height) * 0.00225;
-    const verticalMargin = Math.min(width, height) * 0.0016;
-    assert.ok(Math.abs(contour.x - (bounds.x - horizontalMargin)) < 1e-6);
-    assert.ok(Math.abs(contour.width - (bounds.width + 2 * horizontalMargin)) < 1e-6);
-    assert.ok(Math.abs(contour.height - (bounds.height + verticalMargin)) < 1e-6);
+    const sideMargin = Math.min(width, height) * 0.0039;
+    const bottomMargin = Math.min(width, height) * 0.005;
+    assert.ok(Math.abs(contour.x - bounds.x + sideMargin) < 1e-6);
+    assert.ok(Math.abs(contour.width - bounds.width - 2 * sideMargin) < 1e-6);
+    assert.ok(Math.abs(contour.height - bounds.height - bottomMargin) < 1e-6);
   }
 });
 
@@ -53,6 +53,7 @@ test("notchless and non-MacBook sizes draw no contour", () => {
 test("notch contour starts below the top border in the outer border color", () => {
   const calls: string[] = [];
   const strokeColors: string[] = [];
+  const curves: number[][] = [];
   let firstX = 0;
   let firstY = 0;
   let lastX = 0;
@@ -71,7 +72,10 @@ test("notch contour starts below the top border in the outer border color", () =
       lastX = x;
       lastY = y;
     },
-    quadraticCurveTo() { calls.push("curve"); },
+    quadraticCurveTo(...points: number[]) {
+      calls.push("curve");
+      curves.push(points);
+    },
     stroke() {
       calls.push("stroke");
       strokeColors.push(String(this.strokeStyle));
@@ -79,7 +83,7 @@ test("notch contour starts below the top border in the outer border color", () =
   } as unknown as CanvasRenderingContext2D;
 
   const contour = macbookNotchContourBounds("macbook-pro-14", 3024, 1964)!;
-  drawMacbookNotchContour(ctx, 3024, 1964, "macbook-pro-14", "#000", 52);
+  drawMacbookNotchContour(ctx, 3024, 1964, "macbook-pro-14", "#000", 8);
   assert.deepEqual(calls, [
     "begin",
     "move",
@@ -93,8 +97,20 @@ test("notch contour starts below the top border in the outer border color", () =
   assert.deepEqual(strokeColors, ["#000"]);
   assert.equal(firstX, contour.x);
   assert.equal(lastX, contour.x + contour.width);
-  assert.equal(firstY, 52);
-  assert.equal(lastY, 52);
+  assert.equal(firstY, 8);
+  assert.equal(lastY, 8);
+
+  const cutout = macbookNotchBounds("macbook-pro-14", 3024, 1964)!;
+  const radius = cutout.height * 0.3 + 1964 * 0.0015;
+  const right = contour.x + contour.width;
+  const curvePoints = [
+    [contour.x, contour.height, cutout.x + radius, contour.height],
+    [right, contour.height, right, cutout.height - radius],
+  ];
+  assert.deepEqual(
+    curves.map((curve) => curve.map((value) => value.toFixed(6))),
+    curvePoints.map((curve) => curve.map((value) => value.toFixed(6))),
+  );
 });
 
 test("notch cutout clears the map area with alpha", () => {

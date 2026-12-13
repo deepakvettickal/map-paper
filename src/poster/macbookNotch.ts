@@ -40,13 +40,13 @@ export function macbookNotchContourBounds(
   if (!notch) return null;
 
   const scale = Math.min(width, height);
-  const horizontalMargin = scale * 0.00225;
-  const verticalMargin = scale * 0.0016;
+  const sideMargin = scale * 0.0039;
+  const bottomMargin = scale * 0.005;
   return {
-    x: notch.x - horizontalMargin,
+    x: notch.x - sideMargin,
     y: notch.y,
-    width: notch.width + 2 * horizontalMargin,
-    height: notch.height + verticalMargin,
+    width: notch.width + 2 * sideMargin,
+    height: notch.height + bottomMargin,
   };
 }
 
@@ -65,26 +65,24 @@ export function macbookNotchClipPath(sizeId: string, width: number, height: numb
 function traceNotchContour(
   ctx: CanvasRenderingContext2D,
   notch: NotchBounds,
+  cutout: NotchBounds,
   startY: number,
+  cornerInset: number,
 ) {
-  const radius = notch.height * 0.3;
+  const radius = cutout.height * 0.3 + cornerInset;
+  const bottom = notch.y + notch.height;
+  const right = notch.x + notch.width;
+  const curveTop = Math.max(startY, cutout.y + cutout.height - radius);
+  const curveLeft = cutout.x + radius;
+  const curveRight = cutout.x + cutout.width - radius;
+
   ctx.beginPath();
   ctx.moveTo(notch.x, startY);
-  ctx.lineTo(notch.x, notch.y + notch.height - radius);
-  ctx.quadraticCurveTo(
-    notch.x,
-    notch.y + notch.height,
-    notch.x + radius,
-    notch.y + notch.height,
-  );
-  ctx.lineTo(notch.x + notch.width - radius, notch.y + notch.height);
-  ctx.quadraticCurveTo(
-    notch.x + notch.width,
-    notch.y + notch.height,
-    notch.x + notch.width,
-    notch.y + notch.height - radius,
-  );
-  ctx.lineTo(notch.x + notch.width, startY);
+  ctx.lineTo(notch.x, curveTop);
+  ctx.quadraticCurveTo(notch.x, bottom, curveLeft, bottom);
+  ctx.lineTo(curveRight, bottom);
+  ctx.quadraticCurveTo(right, bottom, right, curveTop);
+  ctx.lineTo(right, startY);
 }
 
 export function clearMacbookNotchArea(
@@ -146,14 +144,16 @@ export function drawMacbookNotchContour(
   borderInset: number,
   enabled = true,
 ) {
+  const cutout = macbookNotchBounds(sizeId, width, height, enabled);
   const notch = macbookNotchContourBounds(sizeId, width, height, enabled);
-  if (!notch) return;
+  if (!cutout || !notch) return;
 
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = macbookNotchContourWidth(width, height);
   ctx.lineJoin = "round";
-  traceNotchContour(ctx, notch, borderInset);
+  const cornerInset = Math.min(width, height) * 0.0015;
+  traceNotchContour(ctx, notch, cutout, borderInset, cornerInset);
   ctx.stroke();
   ctx.restore();
 }
