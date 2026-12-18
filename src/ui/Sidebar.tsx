@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
+import { activeBorder, activeEffects, activeGrid, formatCoords, usePoster } from "../store";
 import { ThemeButton } from "./ThemeButton";
 import { GitHubLink } from "./GitHubLink";
 import { useSheet } from "./useSheet";
@@ -47,6 +47,7 @@ const PATTERN_LABELS: Record<string, string> = {
   green: "Parks ink",
   forest: "Forest ink",
   buildings: "Buildings ink",
+  landuse: "Built-up ink",
 };
 
 /**
@@ -233,6 +234,7 @@ export function Sidebar() {
           scale: s.textScale,
           border: activeBorder(s),
           borderScale: s.borderScale,
+          grid: activeGrid(s),
         },
         previewWidth: previewSize.width,
         previewHeight: previewSize.height,
@@ -420,6 +422,28 @@ export function Sidebar() {
           />
           <span>{Math.round(s.borderScale * 100)}%</span>
         </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={s.grid ?? !!s.spec.grid}
+            onChange={(e) => s.set({ grid: e.target.checked })}
+          />
+          Grid
+        </label>
+        <label className="range">
+          Grid size
+          <input
+            type="range"
+            min={0.25}
+            max={3}
+            step={0.05}
+            value={s.gridScale}
+            disabled={!(s.grid ?? !!s.spec.grid)}
+            style={fill(s.gridScale, 0.25, 3)}
+            onChange={(e) => s.set({ gridScale: Number(e.target.value) })}
+          />
+          <span>{Math.round(s.gridScale * 100)}%</span>
+        </label>
       </Section>
 
       <Section title="Colours">
@@ -444,7 +468,8 @@ export function Sidebar() {
               {label}
             </label>
           ))}
-          {Object.keys(s.spec.patterns ?? {}).map((layer) => (
+          {/* A glyph pattern is inked in its layer's colour, so it has no ink picker of its own. */}
+          {Object.entries(s.spec.patterns ?? {}).filter(([, p]) => p.type !== "glyphs").map(([layer]) => (
             <label key={`p${layer}`}>
               <input
                 type="color"

@@ -3,7 +3,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { buildMapStyle, registerPatternProvider } from "../engine/buildMapStyle";
 import { drawOverlay, loadFonts } from "./drawOverlay";
-import { activeBorder, activeEffects, formatCoords, usePoster } from "../store";
+import { activeBorder, activeEffects, activeGrid, formatCoords, usePoster } from "../store";
 import { EffectsRenderer } from "../engine/effects";
 import { SIZES } from "../config/sizes";
 import { IS_PHONE } from "../config/device";
@@ -132,6 +132,8 @@ export function Poster() {
   const showLabels = usePoster((s) => s.showLabels);
   const border = usePoster((s) => s.border);
   const borderScale = usePoster((s) => s.borderScale);
+  const grid = usePoster((s) => s.grid);
+  const gridScale = usePoster((s) => s.gridScale);
   const fxOn = usePoster((s) => s.fxOn);
   const fxAmount = usePoster((s) => s.fxAmount);
   const highlights = usePoster((s) => s.highlights);
@@ -287,6 +289,7 @@ export function Poster() {
         scale: textScale,
         border: activeBorder({ spec, border }),
         borderScale,
+        grid: activeGrid({ spec, grid, gridScale }),
       });
       scheduleFx.current();
     };
@@ -307,7 +310,7 @@ export function Poster() {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [box, spec, title, subtitle, showCoords, showText, textPanel, textScale, border, borderScale, center, highlights]);
+  }, [box, spec, title, subtitle, showCoords, showText, textPanel, textScale, border, borderScale, grid, gridScale, center, highlights]);
 
   // Labels can be dragged anywhere. A press on one is caught before MapLibre sees it,
   // so the map does not pan; the drag then moves the label's offset from its shape.

@@ -90,7 +90,7 @@ No assets or code are taken from them.
 
 | | |
 |:--|:--|
-| <img src="docs/gallery/gmaps-dark.jpg" width="420"><br>**GMaps Dark** - inspired by the dark mode of Google Maps<br><sub>San Francisco, California, USA</sub> | <img src="docs/gallery/search.jpg" width="420"><br>**Search** - inspired by the light mode of Google Maps<br><sub>Mountain View, California, USA</sub> |
+| <img src="docs/gallery/gmaps-dark.jpg" width="420"><br>**GMaps Dark** - inspired by the dark mode of Google Maps<br><sub>San Francisco, California, USA</sub> | <img src="docs/gallery/search.jpg" width="420"><br>**Search** - inspired by the light mode of Google Maps<br><sub>Sydney, Australia</sub> |
 | <img src="docs/gallery/drive.jpg" width="420"><br>**Drive** - inspired by the design philosophy of Waze<br><sub>Tel Aviv, Israel</sub> | <img src="docs/gallery/here.jpg" width="420"><br>**Here** - inspired by the design philosophy of HERE Maps<br><sub>Mitte, Berlin, Germany</sub> |
 | <img src="docs/gallery/toner.jpg" width="420"><br>**Toner** - inspired by Stamen Toner<br><sub>The Loop, Chicago, USA</sub> | <img src="docs/gallery/night.jpg" width="420"><br>**Night** - inspired by CARTO Dark Matter<br><sub>Victoria Harbour, Hong Kong</sub> |
 
@@ -100,7 +100,8 @@ No assets or code are taken from them.
 |:--|:--|
 | <img src="docs/gallery/circuit.jpg" width="420"><br>**Circuit** - printed circuit boards<br><sub>Futian, Shenzhen, China</sub> | <img src="docs/gallery/synthwave.jpg" width="420"><br>**Synthwave** - 80s retro-futurism<br><sub>Santa Monica, California, USA</sub> |
 | <img src="docs/gallery/neon.jpg" width="420"><br>**Neon** - neon signs after dark<br><sub>Shinjuku, Tokyo, Japan</sub> | <img src="docs/gallery/brutalist.jpg" width="420"><br>**Brutalist** - raw concrete architecture<br><sub>South Bank, London, UK</sub> |
-| <img src="docs/gallery/8-bit.jpg" width="420"><br>**8-bit** - handheld pixel-art games<br><sub>Kyoto, Japan</sub> |  |
+| <img src="docs/gallery/8-bit.jpg" width="420"><br>**8-bit** - handheld pixel-art games<br><sub>Kyoto, Japan</sub> | <img src="docs/gallery/ascii-art.jpg" width="420"><br>**ASCII Art** - image-to-ASCII converters, in colour<br><sub>Marseille, France</sub> |
+| <img src="docs/gallery/shoreline.jpg" width="420"><br>**Shoreline** - field-guide park maps with a survey grid<br><sub>Sydney, Australia</sub> |  |
 
 ### prettymaps tributes
 
@@ -147,7 +148,7 @@ scripts/       snapshot, contact-sheet and README gallery tooling
 ```bash
 node scripts/snap.mjs out/ nolli pencil     # screenshot styles with the local Chrome
 node scripts/contact-sheet.mjs out/         # lay them out side by side
-node scripts/gallery.mjs [ids…]             # rebuild the README gallery
+node scripts/gallery.mjs [ids…]             # rebuild the README gallery (uses docs/gallery/presets/<id>.json if present)
 ```
 
 [CLAUDE.md](CLAUDE.md) has the architecture notes and what is planned next, including 3D terrain and
@@ -194,6 +195,7 @@ Other commands:
 npm run build       # typecheck and build to dist/
 npm run preview     # serve the production build
 npm run typecheck   # types only
+npm test            # style files, saved configs, grid, gallery uploads
 ```
 
 **If something looks wrong.** A blank map usually means the browser window was behind another one. Browsers
@@ -269,6 +271,8 @@ their makers are named here anyway. Styles marked *original* are new designs, so
 | Brutalist | *original* - raw concrete architecture |
 | Circuit | *original* - printed circuit boards |
 | 8-bit | *original* - handheld pixel-art games |
+| ASCII Art | *original* - image-to-ASCII converters, in colour |
+| Shoreline | *original* - field-guide park maps with a survey grid |
 | Solarized Light | After the Solarized Light palette by Ethan Schoonover |
 | Solarized Dark | After the Solarized Dark palette by Ethan Schoonover |
 | Heerhugowaard | Tribute to [prettymaps](https://github.com/marceloprates/prettymaps) by Marcelo Prates |

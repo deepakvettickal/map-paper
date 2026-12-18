@@ -40,6 +40,8 @@ import s_heerhugowaard from "./heerhugowaard.json";
 import s_peach from "./peach.json";
 import s_auburn from "./auburn.json";
 import s_citrus from "./citrus.json";
+import s_shoreline from "./shoreline.json";
+import s_ascii_art from "./ascii-art.json";
 
 /** Style selected when the app opens. */
 export const DEFAULT_STYLE_ID = "ukiyo-e";
@@ -62,6 +64,7 @@ export const STYLES = [
   s_stained_glass,
   s_starry_night,
   s_risograph,
+  s_ascii_art,
   s_linocut,
   s_pencil,
   s_watercolor,
@@ -70,6 +73,7 @@ export const STYLES = [
   s_solarpunk,
   s_dune,
   s_nordic,
+  s_shoreline,
   s_toner,
   s_night,
   s_neon,

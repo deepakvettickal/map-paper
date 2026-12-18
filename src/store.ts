@@ -34,6 +34,8 @@ type Editable =
   | "showLabels"
   | "border"
   | "borderScale"
+  | "grid"
+  | "gridScale"
   | "uiTheme"
   | "showText"
   | "textPanel"
@@ -57,6 +59,10 @@ interface PosterStore {
   border: BorderType | null;
   /** Multiplier on the style's border thickness. */
   borderScale: number;
+  /** Grid over the map; null follows the style (on if it defines one). */
+  grid: boolean | null;
+  /** Multiplier on the grid spacing. */
+  gridScale: number;
   /** How far the palette was pushed from the style's own, after Surprise me. */
   drift: { percent: number; hue: number } | null;
   /** Chrome around the poster. */
@@ -154,6 +160,8 @@ function presetState(p: Preset, fallback?: { sizeId: string; dpi: number }) {
     showLabels: p.map?.labels ?? false,
     border: p.border?.type ?? null,
     borderScale: p.border?.scale ?? 1,
+    grid: p.grid?.on ?? null,
+    gridScale: p.grid?.scale ?? 1,
     fxOn: p.effects?.on ?? true,
     fxAmount: p.effects?.amount ?? 0.5,
     sizeId: SIZES.find((z) => z.id === p.output?.sizeId)?.id ?? fallback?.sizeId ?? DEFAULT_SIZE_ID,
@@ -190,6 +198,8 @@ export const usePoster = create<PosterStore>((set) => ({
     ? (params.get("border") as BorderType)
     : null,
   borderScale: 1,
+  grid: null,
+  gridScale: 1,
   drift: null,
   uiTheme: storedTheme(),
   showText: true,
@@ -381,3 +391,5 @@ export function activeEffects(s: { spec: StyleSpec; fxOn: boolean; fxAmount: num
 export function activeBorder(s: { spec: StyleSpec; border: BorderType | null }): BorderType {
   return s.border ?? s.spec.border ?? "plain";
 }
+
+export { activeGrid } from "./poster/grid";

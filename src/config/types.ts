@@ -8,15 +8,23 @@ export type RoadClass =
   | "service"
   | "path";
 
+export type PatternLayer = "water" | "green" | "forest" | "buildings" | "landuse";
+
 /** A tileable fill pattern, generated on demand (see engine/patterns.ts). */
 export interface PatternSpec {
-  type: "hatch" | "cross" | "lines" | "dots" | "stipple" | "waves";
+  type: "hatch" | "cross" | "lines" | "dots" | "stipple" | "waves" | "glyphs";
+  /**
+   * Ink colour. A "glyphs" pattern ignores it: its characters take the layer's own colour
+   * (each building palette colour in turn) on `colors.land`, like text-mode art.
+   */
   color: string;
   bg: string;
   /** Tile spacing in CSS px. */
   spacing: number;
   /** Line width / dot radius in CSS px. */
   width?: number;
+  /** For "glyphs": the characters to scatter, densest first, e.g. "@#%*+=-:. ". */
+  chars?: string;
 }
 
 /**
@@ -106,7 +114,7 @@ export interface StyleSpec {
   /** Default border treatment; the user can pick another. */
   border?: "plain" | "double" | "mat" | "ticks" | "deco";
   /** Optional pattern fills; a pattern replaces the flat colour of that layer. */
-  patterns?: Partial<Record<"water" | "green" | "forest" | "buildings", PatternSpec>>;
+  patterns?: Partial<Record<PatternLayer, PatternSpec>>;
   /** Optional styling for place names, shown when the user turns labels on. */
   labels?: LabelSpec;
   /** Optional art-renderer post effects. */
