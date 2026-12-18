@@ -5,7 +5,6 @@ import { DEFAULT_SIZE_ID, SIZES } from "./config/sizes";
 import { IS_PHONE, onPhoneTurn, phoneSizeId } from "./config/device";
 import { MIN_POINTS, newHighlight, type Highlight, type Shape } from "./config/highlight";
 import { BORDERS, type BorderType } from "./poster/borders";
-import type { GridLines } from "./poster/drawOverlay";
 import { PLACES } from "./config/places";
 import { parsePreset, type Preset } from "./config/preset";
 import defaultPresetJson from "./config/default-preset.json";
@@ -393,9 +392,4 @@ export function activeBorder(s: { spec: StyleSpec; border: BorderType | null }):
   return s.border ?? s.spec.border ?? "plain";
 }
 
-/** A grid any style can show: the style's own look if it has one, else faint lines in its text colour. */
-export function activeGrid(s: { spec: StyleSpec; grid: boolean | null; gridScale: number }): GridLines | null {
-  if (!(s.grid ?? !!s.spec.grid)) return null;
-  const g = s.spec.grid ?? { color: s.spec.colors.text, opacity: 0.18, spacing: 8 };
-  return { ...g, spacing: g.spacing * s.gridScale };
-}
+export { activeGrid } from "./poster/grid";

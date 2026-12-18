@@ -16,6 +16,9 @@ patch, and anything that breaks saved configs or `?style=` links bumps the major
   converter. Buildings cycle through six colours.
 - Styles can use a `glyphs` pattern, drawn as characters in the layer's own colour, and can now pattern the
   built-up (landuse) layer.
+- Tests for the grid setting, saved-config round trips and every style file (`npm test`).
+- `scripts/gallery.mjs` renders a style's README image from `docs/gallery/presets/<id>.json` when there is
+  one, at the poster size it was saved from, and hides the map hint.
 
 ## [0.12.0] - 2026-12-10
 

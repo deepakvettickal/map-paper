@@ -1,12 +1,7 @@
 import type { StyleSpec } from "../config/types";
 import { drawBorder, type BorderType } from "./borders";
+import type { GridLines } from "./grid";
 
-/** Grid lines over the map; spacing as % of the poster's shorter side. */
-export interface GridLines {
-  color: string;
-  opacity: number;
-  spacing: number;
-}
 
 export interface OverlayText {
   title: string;
