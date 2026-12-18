@@ -30,6 +30,7 @@ function mulberry32(seed: number) {
 
 /** Renders a seamlessly tileable pattern. Sizes are in CSS px; the image is drawn at 2×. */
 export function makePattern(p: PatternSpec): ImageData {
+  if (p.type === "glyphs") return makeGlyphs(p);
   const k = 2; // pixelRatio of the generated image
   const s = p.spacing;
   const tile = p.type === "stipple" ? s * 6 : p.type === "waves" ? s * 2 : s;
@@ -118,4 +119,40 @@ export function makePattern(p: PatternSpec): ImageData {
     }
   }
   return ctx.getImageData(0, 0, size, size);
+}
+
+/**
+ * A block of monospace characters, like image-to-ASCII art. Characters earlier in
+ * `chars` are denser and are drawn more often and brighter, so a fill reads as a tone
+ * rather than as noise.
+ */
+function makeGlyphs(p: PatternSpec): ImageData {
+  const k = 2;
+  const chars = [...(p.chars || "#")];
+  const cellH = Math.max(4, Math.round(p.spacing * k));
+  const cellW = Math.max(3, Math.round(cellH * 0.62)); // monospace advance
+  const cols = 8;
+  const rows = 6;
+  const canvas = document.createElement("canvas");
+  canvas.width = cellW * cols;
+  canvas.height = cellH * rows;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = p.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = p.color;
+  ctx.font = `${(p.width ?? 1) > 1 ? "bold " : ""}${cellH * 0.95}px ui-monospace, Menlo, Consolas, monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  let seed = 0;
+  for (const ch of chars) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+  const rand = mulberry32(seed);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      // Squaring biases the pick towards the dense end of the ramp.
+      const t = rand() ** 2;
+      const ch = chars[Math.min(chars.length - 1, Math.floor(t * chars.length))];
+      ctx.globalAlpha = 1 - t * 0.55;
+      ctx.fillText(ch, c * cellW + cellW / 2, r * cellH + cellH / 2);
+    }
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }

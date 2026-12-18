@@ -5,6 +5,7 @@ import { DEFAULT_SIZE_ID, SIZES } from "./config/sizes";
 import { IS_PHONE, onPhoneTurn, phoneSizeId } from "./config/device";
 import { MIN_POINTS, newHighlight, type Highlight, type Shape } from "./config/highlight";
 import { BORDERS, type BorderType } from "./poster/borders";
+import type { GridLines } from "./poster/drawOverlay";
 import { PLACES } from "./config/places";
 import { parsePreset, type Preset } from "./config/preset";
 import defaultPresetJson from "./config/default-preset.json";
@@ -34,6 +35,8 @@ type Editable =
   | "showLabels"
   | "border"
   | "borderScale"
+  | "grid"
+  | "gridScale"
   | "uiTheme"
   | "showText"
   | "textPanel"
@@ -57,6 +60,10 @@ interface PosterStore {
   border: BorderType | null;
   /** Multiplier on the style's border thickness. */
   borderScale: number;
+  /** Grid over the map; null follows the style (on if it defines one). */
+  grid: boolean | null;
+  /** Multiplier on the grid spacing. */
+  gridScale: number;
   /** How far the palette was pushed from the style's own, after Surprise me. */
   drift: { percent: number; hue: number } | null;
   /** Chrome around the poster. */
@@ -154,6 +161,8 @@ function presetState(p: Preset, fallback?: { sizeId: string; dpi: number }) {
     showLabels: p.map?.labels ?? false,
     border: p.border?.type ?? null,
     borderScale: p.border?.scale ?? 1,
+    grid: p.grid?.on ?? null,
+    gridScale: p.grid?.scale ?? 1,
     fxOn: p.effects?.on ?? true,
     fxAmount: p.effects?.amount ?? 0.5,
     sizeId: SIZES.find((z) => z.id === p.output?.sizeId)?.id ?? fallback?.sizeId ?? DEFAULT_SIZE_ID,
@@ -190,6 +199,8 @@ export const usePoster = create<PosterStore>((set) => ({
     ? (params.get("border") as BorderType)
     : null,
   borderScale: 1,
+  grid: null,
+  gridScale: 1,
   drift: null,
   uiTheme: storedTheme(),
   showText: true,
@@ -380,4 +391,11 @@ export function activeEffects(s: { spec: StyleSpec; fxOn: boolean; fxAmount: num
 /** The border to draw: the user's choice, else the style's default, else plain. */
 export function activeBorder(s: { spec: StyleSpec; border: BorderType | null }): BorderType {
   return s.border ?? s.spec.border ?? "plain";
+}
+
+/** A grid any style can show: the style's own look if it has one, else faint lines in its text colour. */
+export function activeGrid(s: { spec: StyleSpec; grid: boolean | null; gridScale: number }): GridLines | null {
+  if (!(s.grid ?? !!s.spec.grid)) return null;
+  const g = s.spec.grid ?? { color: s.spec.colors.text, opacity: 0.18, spacing: 8 };
+  return { ...g, spacing: g.spacing * s.gridScale };
 }

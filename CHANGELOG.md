@@ -5,6 +5,18 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.13.0] - 2026-12-18
+
+### Added
+
+- **Grid** checkbox and **Grid size** slider in the Border section: any style can show a grid over the map.
+  Styles with their own grid (Blueprint, Circuit, Soviet Topo, Synthwave) start with it on.
+- **Shoreline** style: sage land, stippled parks, dotted water, beige built-up areas and a pale survey grid.
+- **ASCII Art** style: every fill is set in coloured monospace characters on black, like an image-to-ASCII
+  converter. Buildings cycle through six colours.
+- Styles can use a `glyphs` pattern, drawn as characters in the layer's own colour, and can now pattern the
+  built-up (landuse) layer.
+
 ## [0.12.0] - 2026-12-10
 
 ### Changed

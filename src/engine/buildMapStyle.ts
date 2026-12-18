@@ -4,7 +4,7 @@ import type {
   LayerSpecification,
   StyleSpecification,
 } from "maplibre-gl";
-import type { LabelSpec, PatternSpec, RoadClass, StyleSpec } from "../config/types";
+import type { LabelSpec, PatternLayer, PatternSpec, RoadClass, StyleSpec } from "../config/types";
 import type { Highlight } from "../config/highlight";
 import { makePattern, parsePatternId, patternId } from "./patterns";
 
@@ -67,12 +67,30 @@ const roadFilter: ExpressionSpecification = [
 
 const roadSort: ExpressionSpecification = ["index-of", ["get", "class"], ["literal", ROAD_CLASSES]];
 
-type PatternLayer = "water" | "green" | "forest" | "buildings";
 
 /** The style colour a pattern sits on, so editing that colour still changes the map. */
 function patternBg(spec: StyleSpec, layer: PatternLayer) {
   const c = spec.colors;
+  if (layer === "landuse") return derivedColors(spec).landuse;
   return layer === "water" ? c.water : layer === "green" ? c.green : layer === "forest" ? c.forest : c.buildings[0];
+}
+
+/**
+ * Picks one of `values` per building by feature id. Tile ids are OSM id × 10 + type, and
+ * neighbouring buildings often have consecutive OSM ids, so golden-ratio hashing scatters
+ * consecutive ids evenly.
+ */
+function byBuilding(values: string[]): string | ExpressionSpecification {
+  if (values.length === 1) return values[0];
+  return [
+    "match",
+    [
+      "floor",
+      ["*", ["%", ["*", ["floor", ["/", ["abs", ["to-number", ["id"], 0]], 10]], 0.6180339887], 1], values.length],
+    ],
+    ...values.slice(0, -1).flatMap((v, i) => [i, v]),
+    values[values.length - 1],
+  ] as unknown as ExpressionSpecification;
 }
 
 function patternFor(spec: StyleSpec, layer: PatternLayer): PatternSpec | undefined {
@@ -87,7 +105,13 @@ function patternFor(spec: StyleSpec, layer: PatternLayer): PatternSpec | undefin
 /** Fill paint for a layer: its pattern if the style defines one, else the flat colour. */
 function fill(spec: StyleSpec, layer: PatternLayer, color: string | ExpressionSpecification) {
   const p = patternFor(spec, layer);
-  return p ? { "fill-pattern": patternId(p) } : { "fill-color": color };
+  if (!p) return { "fill-color": color };
+  if (p.type === "glyphs") {
+    // Text-mode art: the layer's colours become the characters, on the land colour.
+    const inks = layer === "buildings" ? spec.colors.buildings : [patternBg(spec, layer)];
+    return { "fill-pattern": byBuilding(inks.map((ink) => patternId({ ...p, color: ink, bg: spec.colors.land }))) };
+  }
+  return { "fill-pattern": patternId(p) };
 }
 
 /** Mixes two hex colours; used to derive optional colours a style has not set. */
@@ -313,7 +337,7 @@ export function buildMapStyle(spec: StyleSpec, opts: MapStyleOptions = {}): Styl
         ["get", "class"],
         ["literal", ["residential", "commercial", "industrial", "retail", "cemetery", "hospital", "school", "university", "stadium", "railway", "quarry"]],
       ],
-      paint: { "fill-color": landuseColor },
+      paint: fill(spec, "landuse", landuseColor),
     },
     {
       id: "landcover-green",
@@ -411,27 +435,7 @@ export function buildMapStyle(spec: StyleSpec, opts: MapStyleOptions = {}): Styl
       source: SRC,
       "source-layer": "building",
       // Alternate the palette by feature id, like prettymaps' random building colours.
-      paint: fill(
-        spec,
-        "buildings",
-        (c.buildings.length === 1
-          ? c.buildings[0]
-          : [
-              "match",
-              // Tile ids are OSM id × 10 + type, and neighbouring buildings often have
-              // consecutive OSM ids. Golden-ratio hashing scatters consecutive ids evenly.
-              [
-                "floor",
-                [
-                  "*",
-                  ["%", ["*", ["floor", ["/", ["abs", ["to-number", ["id"], 0]], 10]], 0.6180339887], 1],
-                  c.buildings.length,
-                ],
-              ],
-              ...c.buildings.slice(0, -1).flatMap((col, i) => [i, col]),
-              c.buildings[c.buildings.length - 1],
-            ]) as unknown as ExpressionSpecification,
-      ),
+      paint: fill(spec, "buildings", byBuilding(c.buildings)),
     },
     {
       id: "building-outline",

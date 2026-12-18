@@ -2,7 +2,7 @@ import type { Preset } from "../config/preset";
 import { SIZES, pixelSize, DEFAULT_SIZE_ID } from "../config/sizes";
 import { renderPoster } from "../engine/exportPng";
 import { scaleEffects, hasEffects } from "../engine/effects";
-import { formatCoords } from "../store";
+import { activeGrid, formatCoords } from "../store";
 
 // Configs saved before the preview size was recorded are framed on an imagined preview
 // with this long side, in CSS px: about a laptop's.
@@ -35,6 +35,7 @@ export function renderPreset(p: Preset, width?: number): Promise<Blob> {
       scale: p.text.scale,
       border: p.border?.type ?? p.spec.border ?? "plain",
       borderScale: p.border?.scale ?? 1,
+      grid: activeGrid({ spec: p.spec, grid: p.grid?.on ?? null, gridScale: p.grid?.scale ?? 1 }),
     },
     previewWidth,
     previewHeight,

@@ -1,6 +1,13 @@
 import type { StyleSpec } from "../config/types";
 import { drawBorder, type BorderType } from "./borders";
 
+/** Grid lines over the map; spacing as % of the poster's shorter side. */
+export interface GridLines {
+  color: string;
+  opacity: number;
+  spacing: number;
+}
+
 export interface OverlayText {
   title: string;
   subtitle: string;
@@ -14,6 +21,7 @@ export interface OverlayText {
   /** Border treatment and a multiplier on its thickness. */
   border: BorderType;
   borderScale: number;
+  grid: GridLines | null;
 }
 
 export const CREDIT = "data © OpenStreetMap contributors · tiles OpenFreeMap";
@@ -35,11 +43,11 @@ export function drawOverlay(
 
   const f = spec.frameWidth * Math.min(w, h) * text.borderScale;
 
-  if (spec.grid) {
-    const step = spec.grid.spacing * u;
+  if (text.grid) {
+    const step = Math.max(0.5, text.grid.spacing) * u;
     ctx.save();
-    ctx.globalAlpha = spec.grid.opacity;
-    ctx.strokeStyle = spec.grid.color;
+    ctx.globalAlpha = text.grid.opacity;
+    ctx.strokeStyle = text.grid.color;
     ctx.lineWidth = Math.max(1, 0.08 * u);
     ctx.beginPath();
     for (let x = f + step; x < w - f; x += step) {

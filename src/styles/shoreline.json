@@ -1,0 +1,51 @@
+{
+  "id": "shoreline",
+  "name": "Shoreline",
+  "credit": "After field-guide park maps: stippled greens, dotted water and a survey grid",
+  "colors": {
+    "land": "#8FA683",
+    "water": "#AFC2CF",
+    "waterDots": "#7C9BB5",
+    "green": "#9BB28D",
+    "forest": "#7E9872",
+    "sand": "#D9CDAE",
+    "buildings": ["#E9E1CB", "#DDD2B6"],
+    "outline": "#8FA683",
+    "road": "#EFE8D3",
+    "roadCasing": "#A8977A",
+    "rail": "#6E5F4A",
+    "frame": "#F1ECDC",
+    "text": "#34402F",
+    "landuse": "#CFC3A5",
+    "waterway": "#93ADC2"
+  },
+  "roadWidths": {
+    "motorway": 5,
+    "trunk": 4.5,
+    "primary": 4,
+    "secondary": 3.5,
+    "tertiary": 3,
+    "minor": 2.2,
+    "service": 1.4,
+    "path": 0.7
+  },
+  "casingRatio": 0.22,
+  "outlineWidth": 0,
+  "waterPattern": false,
+  "patterns": {
+    "water": { "type": "dots", "color": "#7C9BB5", "bg": "#AFC2CF", "spacing": 3, "width": 0.55 },
+    "green": { "type": "stipple", "color": "#6F8A63", "bg": "#9BB28D", "spacing": 4, "width": 0.5 },
+    "forest": { "type": "stipple", "color": "#556F4B", "bg": "#7E9872", "spacing": 3, "width": 0.6 }
+  },
+  "grid": { "color": "#F4F0E2", "opacity": 0.35, "spacing": 6 },
+  "fonts": { "title": "Inter", "subtitle": "IBM Plex Mono" },
+  "frameWidth": 0.03,
+  "effects": { "grain": 0.12, "paper": 0.25, "paperColor": "#E6DFC8" },
+  "labels": { "color": "#34402F", "halo": "#E9E1CB", "scale": 0.9 },
+  "defaultView": {
+    "center": [-122.0855, 37.4318],
+    "zoom": 14.7,
+    "title": "Shoreline",
+    "subtitle": "Mountain View, California"
+  }
+}

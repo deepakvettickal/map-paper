@@ -100,7 +100,8 @@ No assets or code are taken from them.
 |:--|:--|
 | <img src="docs/gallery/circuit.jpg" width="420"><br>**Circuit** - printed circuit boards<br><sub>Futian, Shenzhen, China</sub> | <img src="docs/gallery/synthwave.jpg" width="420"><br>**Synthwave** - 80s retro-futurism<br><sub>Santa Monica, California, USA</sub> |
 | <img src="docs/gallery/neon.jpg" width="420"><br>**Neon** - neon signs after dark<br><sub>Shinjuku, Tokyo, Japan</sub> | <img src="docs/gallery/brutalist.jpg" width="420"><br>**Brutalist** - raw concrete architecture<br><sub>South Bank, London, UK</sub> |
-| <img src="docs/gallery/8-bit.jpg" width="420"><br>**8-bit** - handheld pixel-art games<br><sub>Kyoto, Japan</sub> |  |
+| <img src="docs/gallery/8-bit.jpg" width="420"><br>**8-bit** - handheld pixel-art games<br><sub>Kyoto, Japan</sub> | <img src="docs/gallery/ascii-art.jpg" width="420"><br>**ASCII Art** - image-to-ASCII converters, in colour<br><sub>Shibuya, Tokyo, Japan</sub> |
+| <img src="docs/gallery/shoreline.jpg" width="420"><br>**Shoreline** - field-guide park maps with a survey grid<br><sub>Mountain View, California, USA</sub> |  |
 
 ### prettymaps tributes
 
@@ -269,6 +270,8 @@ their makers are named here anyway. Styles marked *original* are new designs, so
 | Brutalist | *original* - raw concrete architecture |
 | Circuit | *original* - printed circuit boards |
 | 8-bit | *original* - handheld pixel-art games |
+| ASCII Art | *original* - image-to-ASCII converters, in colour |
+| Shoreline | *original* - field-guide park maps with a survey grid |
 | Solarized Light | After the Solarized Light palette by Ethan Schoonover |
 | Solarized Dark | After the Solarized Dark palette by Ethan Schoonover |
 | Heerhugowaard | Tribute to [prettymaps](https://github.com/marceloprates/prettymaps) by Marcelo Prates |

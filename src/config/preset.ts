@@ -17,6 +17,7 @@ export interface Preset {
   text: { title: string; subtitle: string; show: boolean; scale: number; coords: boolean; panel?: boolean };
   map: { labels: boolean };
   border: { type: BorderType | null; scale: number };
+  grid?: { on: boolean | null; scale: number };
   effects: { on: boolean; amount: number };
   output: { sizeId: string; dpi: number };
   /** Highlighted areas. Optional so configs saved before highlights still load. */
@@ -41,6 +42,8 @@ export interface PresetSource {
   showLabels: boolean;
   border: BorderType | null;
   borderScale: number;
+  grid: boolean | null;
+  gridScale: number;
   fxOn: boolean;
   fxAmount: number;
   sizeId: string;
@@ -65,6 +68,7 @@ export function toPreset(s: PresetSource, frame?: { width: number; height: numbe
     },
     map: { labels: s.showLabels },
     border: { type: s.border, scale: s.borderScale },
+    grid: { on: s.grid, scale: s.gridScale },
     effects: { on: s.fxOn, amount: s.fxAmount },
     output: { sizeId: s.sizeId, dpi: s.dpi },
     ...(s.highlights.length ? { highlights: s.highlights } : {}),
