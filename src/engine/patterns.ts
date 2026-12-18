@@ -28,10 +28,9 @@ function mulberry32(seed: number) {
   };
 }
 
-/** Renders a seamlessly tileable pattern. Sizes are in CSS px; the image is drawn at 2×. */
-export function makePattern(p: PatternSpec): ImageData {
-  if (p.type === "glyphs") return makeGlyphs(p);
-  const k = 2; // pixelRatio of the generated image
+/** Renders a seamlessly tileable pattern. Sizes are in CSS px; the image is drawn at `k`× (its pixelRatio). */
+export function makePattern(p: PatternSpec, k = 2): ImageData {
+  if (p.type === "glyphs") return makeGlyphs(p, k);
   const s = p.spacing;
   const tile = p.type === "stipple" ? s * 6 : p.type === "waves" ? s * 2 : s;
   const size = Math.max(2, Math.round(tile * k));
@@ -126,8 +125,7 @@ export function makePattern(p: PatternSpec): ImageData {
  * `chars` are denser and are drawn more often and brighter, so a fill reads as a tone
  * rather than as noise.
  */
-function makeGlyphs(p: PatternSpec): ImageData {
-  const k = 2;
+function makeGlyphs(p: PatternSpec, k: number): ImageData {
   const chars = [...(p.chars || "#")];
   const cellH = Math.max(4, Math.round(p.spacing * k));
   const cellW = Math.max(3, Math.round(cellH * 0.62)); // monospace advance

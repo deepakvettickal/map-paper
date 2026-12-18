@@ -545,7 +545,11 @@ export function buildMapStyle(spec: StyleSpec, opts: MapStyleOptions = {}): Styl
 export function registerPatternProvider(map: import("maplibre-gl").Map) {
   map.on("styleimagemissing", (e) => {
     const p = parsePatternId(e.id);
-    if (p && !map.hasImage(e.id)) map.addImage(e.id, makePattern(p), { pixelRatio: 2 });
+    if (!p || map.hasImage(e.id)) return;
+    // Draw tiles at the map's own resolution: a 4K export renders at ~3.6×, and a 2× tile
+    // stretched to fit blurs fine detail such as ASCII characters.
+    const k = Math.max(2, Math.ceil(map.getPixelRatio()));
+    map.addImage(e.id, makePattern(p, k), { pixelRatio: k });
   });
 }
 
