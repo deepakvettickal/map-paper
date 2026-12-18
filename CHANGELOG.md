@@ -5,6 +5,14 @@ All notable changes to map-paper are listed here. The format follows
 [Semantic Versioning](https://semver.org/): a new style or feature bumps the minor version, a fix bumps the
 patch, and anything that breaks saved configs or `?style=` links bumps the major version.
 
+## [0.13.1] - 2026-12-18
+
+### Fixed
+
+- Pattern fills are drawn at the export's own resolution, so ASCII Art characters (and dots, stipple and
+  hatching in other styles) stay sharp in 4K wallpapers and 300 DPI prints instead of being stretched from
+  a 2× tile.
+
 ## [0.13.0] - 2026-12-18
 
 ### Added
