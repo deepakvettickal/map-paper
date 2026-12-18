@@ -9,10 +9,13 @@
     "green": "#9BB28D",
     "forest": "#7E9872",
     "sand": "#D9CDAE",
-    "buildings": ["#E9E1CB", "#DDD2B6"],
+    "buildings": [
+      "#E9E1CB",
+      "#DDD2B6"
+    ],
     "outline": "#8FA683",
-    "road": "#EFE8D3",
-    "roadCasing": "#A8977A",
+    "road": "#F3EDDA",
+    "roadCasing": "#7F6E52",
     "rail": "#6E5F4A",
     "frame": "#F1ECDC",
     "text": "#34402F",
@@ -20,30 +23,66 @@
     "waterway": "#93ADC2"
   },
   "roadWidths": {
-    "motorway": 5,
-    "trunk": 4.5,
-    "primary": 4,
-    "secondary": 3.5,
-    "tertiary": 3,
-    "minor": 2.2,
-    "service": 1.4,
-    "path": 0.7
+    "motorway": 11.7,
+    "trunk": 10.4,
+    "primary": 9.3,
+    "secondary": 8.2,
+    "tertiary": 6.9,
+    "minor": 5.1,
+    "service": 3.2,
+    "path": 1.6
   },
-  "casingRatio": 0.22,
+  "casingRatio": 0.18,
   "outlineWidth": 0,
   "waterPattern": false,
   "patterns": {
-    "water": { "type": "dots", "color": "#7C9BB5", "bg": "#AFC2CF", "spacing": 3, "width": 0.55 },
-    "green": { "type": "stipple", "color": "#6F8A63", "bg": "#9BB28D", "spacing": 4, "width": 0.5 },
-    "forest": { "type": "stipple", "color": "#556F4B", "bg": "#7E9872", "spacing": 3, "width": 0.6 }
+    "water": {
+      "type": "dots",
+      "color": "#7C9BB5",
+      "bg": "#AFC2CF",
+      "spacing": 3,
+      "width": 0.55
+    },
+    "green": {
+      "type": "stipple",
+      "color": "#6F8A63",
+      "bg": "#9BB28D",
+      "spacing": 4,
+      "width": 0.5
+    },
+    "forest": {
+      "type": "stipple",
+      "color": "#556F4B",
+      "bg": "#7E9872",
+      "spacing": 3,
+      "width": 0.6
+    }
   },
-  "grid": { "color": "#F4F0E2", "opacity": 0.35, "spacing": 6 },
-  "fonts": { "title": "Inter", "subtitle": "IBM Plex Mono" },
+  "grid": {
+    "color": "#F4F0E2",
+    "opacity": 0.35,
+    "spacing": 6
+  },
+  "fonts": {
+    "title": "Inter",
+    "subtitle": "IBM Plex Mono"
+  },
   "frameWidth": 0.03,
-  "effects": { "grain": 0.12, "paper": 0.25, "paperColor": "#E6DFC8" },
-  "labels": { "color": "#34402F", "halo": "#E9E1CB", "scale": 0.9 },
+  "effects": {
+    "grain": 0.12,
+    "paper": 0.25,
+    "paperColor": "#E6DFC8"
+  },
+  "labels": {
+    "color": "#34402F",
+    "halo": "#E9E1CB",
+    "scale": 0.9
+  },
   "defaultView": {
-    "center": [-122.0855, 37.4318],
+    "center": [
+      -122.0855,
+      37.4318
+    ],
     "zoom": 14.7,
     "title": "Shoreline",
     "subtitle": "Mountain View, California"
